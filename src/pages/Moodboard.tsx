@@ -1,0 +1,280 @@
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { useDropzone } from "react-dropzone";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ImageIcon, Upload, X, Edit3 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageProvider";
+
+interface MoodboardItem {
+  id: string;
+  src: string;
+  caption: string;
+  createdAt: string;
+}
+
+// Placeholder images for demo
+const placeholderImages = [
+  "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1500673922987-e212871f6c22?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=400&h=300&fit=crop",
+  "https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=300&fit=crop",
+];
+
+export default function Moodboard() {
+  const { t } = useLanguage();
+  const [items, setItems] = useState<MoodboardItem[]>([]);
+  const [editingCaption, setEditingCaption] = useState<string | null>(null);
+  const [tempCaption, setTempCaption] = useState("");
+
+  // Load items from localStorage
+  useEffect(() => {
+    const savedItems = localStorage.getItem('moodspace-moodboard');
+    if (savedItems) {
+      setItems(JSON.parse(savedItems));
+    }
+  }, []);
+
+  // Save items to localStorage
+  useEffect(() => {
+    localStorage.setItem('moodspace-moodboard', JSON.stringify(items));
+  }, [items]);
+
+  const onDrop = (acceptedFiles: File[]) => {
+    acceptedFiles.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const newItem: MoodboardItem = {
+          id: Date.now().toString() + Math.random(),
+          src: reader.result as string,
+          caption: "",
+          createdAt: new Date().toISOString(),
+        };
+        setItems(prev => [...prev, newItem]);
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'image/*': ['.jpeg', '.jpg', '.png', '.gif', '.webp']
+    },
+    multiple: true
+  });
+
+  const addPlaceholderImage = () => {
+    const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+    const newItem: MoodboardItem = {
+      id: Date.now().toString() + Math.random(),
+      src: randomImage,
+      caption: "",
+      createdAt: new Date().toISOString(),
+    };
+    setItems(prev => [...prev, newItem]);
+  };
+
+  const deleteItem = (id: string) => {
+    setItems(items.filter(item => item.id !== id));
+  };
+
+  const updateCaption = (id: string, caption: string) => {
+    setItems(items.map(item => 
+      item.id === id ? { ...item, caption } : item
+    ));
+    setEditingCaption(null);
+  };
+
+  const startEditingCaption = (id: string, currentCaption: string) => {
+    setEditingCaption(id);
+    setTempCaption(currentCaption);
+  };
+
+  return (
+    <div className="min-h-screen bg-background pb-20 p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-4xl mx-auto space-y-8"
+      >
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-center"
+        >
+          <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans">
+            {t('moodboard.title')}
+          </h1>
+          <p className="text-muted-foreground">
+            {t('moodboard.subtitle')}
+          </p>
+        </motion.div>
+
+        {/* Upload Area */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+        >
+          <Card className="p-8 bg-card/60 backdrop-blur-sm border-border/50">
+            <div
+              {...getRootProps()}
+              className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all duration-300 ${
+                isDragActive 
+                  ? "border-primary bg-primary/5" 
+                  : "border-border hover:border-primary/50 hover:bg-primary/2"
+              }`}
+            >
+              <input {...getInputProps()} />
+              <div className="space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                  <Upload className="w-8 h-8 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-medium text-foreground mb-2">
+                    {t('moodboard.upload.title')}
+                  </h3>
+                  <p className="text-muted-foreground mb-4">
+                    {t('moodboard.upload.desc')}
+                  </p>
+                  <Button className="rounded-2xl">
+                    <ImageIcon className="w-4 h-4 mr-2" />
+                    {t('moodboard.upload.browse')}
+                  </Button>
+                </div>
+              </div>
+            </div>
+            
+            {/* Demo Button */}
+            <div className="mt-4 text-center">
+              <Button
+                variant="outline"
+                onClick={addPlaceholderImage}
+                className="rounded-2xl"
+              >
+                + Add Demo Image
+              </Button>
+            </div>
+          </Card>
+        </motion.div>
+
+        {/* Moodboard Grid */}
+        {items.length > 0 ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.4 }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          >
+            <AnimatePresence>
+              {items.map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ delay: index * 0.1 }}
+                  layout
+                >
+                  <Card className="overflow-hidden bg-card/60 backdrop-blur-sm border-border/50 hover:border-primary/20 transition-all duration-300 group">
+                    {/* Image */}
+                    <div className="relative aspect-[4/3] overflow-hidden">
+                      <img
+                        src={item.src}
+                        alt={item.caption || "Moodboard item"}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                      
+                      {/* Actions */}
+                      <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <Button
+                          variant="destructive"
+                          size="icon"
+                          onClick={() => deleteItem(item.id)}
+                          className="w-8 h-8 rounded-full"
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Caption */}
+                    <div className="p-4">
+                      {editingCaption === item.id ? (
+                        <div className="space-y-2">
+                          <Input
+                            value={tempCaption}
+                            onChange={(e) => setTempCaption(e.target.value)}
+                            placeholder={t('moodboard.caption.placeholder')}
+                            className="bg-background/50 border-border/50"
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter') {
+                                updateCaption(item.id, tempCaption);
+                              }
+                            }}
+                            autoFocus
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => updateCaption(item.id, tempCaption)}
+                              className="flex-1"
+                            >
+                              Save
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setEditingCaption(null)}
+                              className="flex-1"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className="min-h-[2rem] flex items-center justify-between group cursor-pointer"
+                          onClick={() => startEditingCaption(item.id, item.caption)}
+                        >
+                          <p className="text-sm text-muted-foreground flex-1 pr-2">
+                            {item.caption || t('moodboard.caption.placeholder')}
+                          </p>
+                          <Edit3 className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                      )}
+                    </div>
+                  </Card>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        ) : (
+          /* Empty State */
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5 }}
+            className="text-center py-16"
+          >
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-primary/10 flex items-center justify-center">
+              <ImageIcon className="w-10 h-10 text-primary" />
+            </div>
+            <h3 className="text-xl font-medium text-foreground mb-2">
+              {t('moodboard.empty.title')}
+            </h3>
+            <p className="text-muted-foreground">
+              {t('moodboard.empty.desc')}
+            </p>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
+}

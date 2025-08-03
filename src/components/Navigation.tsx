@@ -1,19 +1,22 @@
 import { motion } from "framer-motion";
-import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun } from "lucide-react";
+import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "./ThemeProvider";
+import { useLanguage } from "@/contexts/LanguageProvider";
 import { Button } from "./ui/button";
 
 const navItems = [
-  { path: "/dashboard", icon: Home, label: "Accueil" },
-  { path: "/moodboard", icon: ImageIcon, label: "Moodboard" },
-  { path: "/tasks", icon: CheckSquare, label: "Tâches" },
-  { path: "/settings", icon: Settings, label: "Paramètres" },
+  { path: "/dashboard", icon: Home, labelKey: "nav.home" },
+  { path: "/moodboard", icon: ImageIcon, labelKey: "nav.moodboard" },
+  { path: "/tasks", icon: CheckSquare, labelKey: "nav.tasks" },
+  { path: "/pomodoro", icon: Timer, labelKey: "pomodoro.title" },
+  { path: "/settings", icon: Settings, labelKey: "nav.settings" },
 ];
 
 export default function Navigation() {
   const location = useLocation();
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <motion.nav
@@ -21,15 +24,15 @@ export default function Navigation() {
       animate={{ y: 0 }}
       className="fixed bottom-0 left-0 right-0 z-50 glass dark:glass-dark border-t"
     >
-      <div className="flex items-center justify-around px-4 py-3 max-w-md mx-auto">
-        {navItems.map(({ path, icon: Icon, label }) => {
+      <div className="flex items-center justify-around px-2 py-3 max-w-md mx-auto">
+        {navItems.map(({ path, icon: Icon, labelKey }) => {
           const isActive = location.pathname === path;
           return (
             <Link key={path} to={path} className="relative">
               <motion.div
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
-                className={`p-3 rounded-2xl transition-colors ${
+                className={`p-2 rounded-2xl transition-colors ${
                   isActive 
                     ? "bg-primary text-primary-foreground" 
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary"
@@ -52,7 +55,7 @@ export default function Navigation() {
           variant="ghost"
           size="icon"
           onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-          className="p-3 rounded-2xl"
+          className="p-2 rounded-2xl"
         >
           {theme === "light" ? (
             <Moon className="h-5 w-5" />

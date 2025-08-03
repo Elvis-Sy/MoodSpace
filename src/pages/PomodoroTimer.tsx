@@ -1,0 +1,323 @@
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Play, Pause, RotateCcw, Coffee } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageProvider";
+
+const WORK_TIME = 25 * 60; // 25 minutes
+const BREAK_TIME = 5 * 60; // 5 minutes
+
+type TimerMode = 'work' | 'break';
+type TimerState = 'idle' | 'running' | 'paused';
+
+export default function PomodoroTimer() {
+  const { t } = useLanguage();
+  const [timeLeft, setTimeLeft] = useState(WORK_TIME);
+  const [mode, setMode] = useState<TimerMode>('work');
+  const [state, setState] = useState<TimerState>('idle');
+  const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Load saved state
+  useEffect(() => {
+    const today = new Date().toDateString();
+    const saved = localStorage.getItem(`pomodoro-${today}`);
+    if (saved) {
+      const data = JSON.parse(saved);
+      setCompletedPomodoros(data.completed || 0);
+    }
+  }, []);
+
+  // Save completed pomodoros
+  useEffect(() => {
+    const today = new Date().toDateString();
+    localStorage.setItem(`pomodoro-${today}`, JSON.stringify({
+      completed: completedPomodoros,
+      date: today,
+    }));
+  }, [completedPomodoros]);
+
+  useEffect(() => {
+    if (state === 'running') {
+      intervalRef.current = setInterval(() => {
+        setTimeLeft(prev => {
+          if (prev <= 1) {
+            handleTimerComplete();
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [state]);
+
+  const handleTimerComplete = () => {
+    setState('idle');
+    
+    if (mode === 'work') {
+      setCompletedPomodoros(prev => prev + 1);
+      setMode('break');
+      setTimeLeft(BREAK_TIME);
+    } else {
+      setMode('work');
+      setTimeLeft(WORK_TIME);
+    }
+
+    // Play notification sound (browser notification)
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification('Pomodoro Timer', {
+        body: mode === 'work' 
+          ? t('pomodoro.completed') + ' ' + t('pomodoro.break')
+          : t('pomodoro.work'),
+        icon: '/favicon.ico',
+      });
+    }
+  };
+
+  const startTimer = () => {
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    setState('running');
+  };
+
+  const pauseTimer = () => {
+    setState('paused');
+  };
+
+  const resetTimer = () => {
+    setState('idle');
+    setMode('work');
+    setTimeLeft(WORK_TIME);
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const progress = mode === 'work' 
+    ? ((WORK_TIME - timeLeft) / WORK_TIME) * 100
+    : ((BREAK_TIME - timeLeft) / BREAK_TIME) * 100;
+
+  return (
+    <div className="min-h-screen bg-background pb-20 p-6">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="max-w-2xl mx-auto space-y-8"
+      >
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.2 }}
+          className="text-center"
+        >
+          <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans">
+            {t('pomodoro.title')}
+          </h1>
+          <p className="text-muted-foreground">
+            {t('pomodoro.subtitle')}
+          </p>
+        </motion.div>
+
+        {/* Timer Display */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          <Card className="p-8 bg-card/60 backdrop-blur-sm border-border/50 text-center relative overflow-hidden">
+            {/* Animated background */}
+            <motion.div
+              className={`absolute inset-0 ${
+                mode === 'work' 
+                  ? 'bg-gradient-to-br from-primary/5 to-primary/10' 
+                  : 'bg-gradient-to-br from-green-500/5 to-green-500/10'
+              }`}
+              animate={{
+                scale: state === 'running' ? [1, 1.05, 1] : 1,
+              }}
+              transition={{
+                duration: 4,
+                repeat: state === 'running' ? Infinity : 0,
+                ease: "easeInOut",
+              }}
+            />
+
+            {/* Progress Circle */}
+            <div className="relative w-64 h-64 mx-auto mb-8">
+              <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="text-border"
+                />
+                <motion.circle
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  className={mode === 'work' ? 'text-primary' : 'text-green-500'}
+                  strokeDasharray={`${2 * Math.PI * 45}`}
+                  strokeDashoffset={`${2 * Math.PI * 45 * (1 - progress / 100)}`}
+                  initial={{ strokeDashoffset: 2 * Math.PI * 45 }}
+                  animate={{ strokeDashoffset: 2 * Math.PI * 45 * (1 - progress / 100) }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                />
+              </svg>
+              
+              {/* Timer Text */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <motion.div
+                  key={timeLeft}
+                  initial={{ scale: 1.1, opacity: 0.8 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="text-4xl md:text-6xl font-light text-foreground font-mono"
+                >
+                  {formatTime(timeLeft)}
+                </motion.div>
+                <div className="flex items-center gap-2 mt-2">
+                  {mode === 'work' ? (
+                    <Play className="w-4 h-4 text-primary" />
+                  ) : (
+                    <Coffee className="w-4 h-4 text-green-500" />
+                  )}
+                  <span className="text-muted-foreground text-sm font-medium">
+                    {mode === 'work' ? t('pomodoro.work') : t('pomodoro.break')}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="flex justify-center gap-4 relative z-10">
+              <AnimatePresence mode="wait">
+                {state === 'idle' || state === 'paused' ? (
+                  <motion.div
+                    key="start"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
+                  >
+                    <Button
+                      size="lg"
+                      onClick={startTimer}
+                      className="px-8 py-4 rounded-2xl text-lg"
+                    >
+                      <Play className="w-5 h-5 mr-2" />
+                      {t('pomodoro.start')}
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="pause"
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.9, opacity: 0 }}
+                  >
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      onClick={pauseTimer}
+                      className="px-8 py-4 rounded-2xl text-lg"
+                    >
+                      <Pause className="w-5 h-5 mr-2" />
+                      {t('pomodoro.pause')}
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              
+              <Button
+                size="lg"
+                variant="ghost"
+                onClick={resetTimer}
+                className="px-6 py-4 rounded-2xl"
+              >
+                <RotateCcw className="w-5 h-5" />
+              </Button>
+            </div>
+          </Card>
+        </motion.div>
+
+        {/* Stats */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <Card className="p-6 bg-primary/5 border-primary/20 text-center">
+            <h3 className="text-lg font-medium text-foreground mb-2">
+              Pomodoros Today
+            </h3>
+            <div className="flex items-center justify-center gap-1">
+              {Array.from({ length: Math.max(completedPomodoros, 1) }).map((_, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ scale: 0 }}
+                  animate={{ scale: i < completedPomodoros ? 1 : 0.3 }}
+                  transition={{ delay: i * 0.1 }}
+                  className={`w-4 h-4 rounded-full ${
+                    i < completedPomodoros ? 'bg-primary' : 'bg-primary/20'
+                  }`}
+                />
+              ))}
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">
+              {completedPomodoros} completed today
+            </p>
+          </Card>
+        </motion.div>
+
+        {/* Floating Particles */}
+        {state === 'running' && (
+          <div className="fixed inset-0 pointer-events-none">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-primary/30 rounded-full"
+                initial={{ 
+                  x: Math.random() * window.innerWidth,
+                  y: window.innerHeight + 50,
+                  opacity: 0,
+                }}
+                animate={{
+                  y: -50,
+                  opacity: [0, 1, 0],
+                }}
+                transition={{
+                  duration: 8,
+                  repeat: Infinity,
+                  delay: i * 1.5,
+                  ease: "linear",
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </motion.div>
+    </div>
+  );
+}

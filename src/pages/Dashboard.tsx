@@ -4,20 +4,22 @@ import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Heart, Sun, Cloud, CloudRain, Music, Smile, Meh, Frown } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageProvider";
 
 const weatherMoods = [
-  { icon: Sun, label: "Ensoleillé", value: "sunny" },
-  { icon: Cloud, label: "Nuageux", value: "cloudy" },
-  { icon: CloudRain, label: "Pluvieux", value: "rainy" },
+  { icon: Sun, labelKey: "dashboard.weather.sunny", value: "sunny" },
+  { icon: Cloud, labelKey: "dashboard.weather.cloudy", value: "cloudy" },
+  { icon: CloudRain, labelKey: "dashboard.weather.rainy", value: "rainy" },
 ];
 
 const emotionMoods = [
-  { icon: Smile, label: "Joyeux", value: "happy", color: "text-green-500" },
-  { icon: Meh, label: "Neutre", value: "neutral", color: "text-yellow-500" },
-  { icon: Frown, label: "Triste", value: "sad", color: "text-blue-500" },
+  { icon: Smile, labelKey: "dashboard.emotion.happy", value: "happy", color: "text-green-500" },
+  { icon: Meh, labelKey: "dashboard.emotion.neutral", value: "neutral", color: "text-yellow-500" },
+  { icon: Frown, labelKey: "dashboard.emotion.sad", value: "sad", color: "text-blue-500" },
 ];
 
 export default function Dashboard() {
+  const { t } = useLanguage();
   const [dailyMessage, setDailyMessage] = useState("");
   const [selectedWeather, setSelectedWeather] = useState("");
   const [selectedEmotion, setSelectedEmotion] = useState("");
@@ -64,7 +66,7 @@ export default function Dashboard() {
           className="text-center mb-8"
         >
           <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans">
-            Bonjour ! ✨
+            {t('dashboard.greeting')}
           </h1>
           <p className="text-muted-foreground">
             {new Date().toLocaleDateString("fr-FR", { 
@@ -86,11 +88,11 @@ export default function Dashboard() {
             <div className="flex items-center gap-3 mb-4">
               <Heart className="w-5 h-5 text-primary" />
               <h2 className="text-lg font-medium text-foreground">
-                Comment tu te sens aujourd'hui ?
+                {t('dashboard.today')}
               </h2>
             </div>
             <Textarea
-              placeholder="Décris ton état d'esprit, tes pensées du moment..."
+              placeholder={t('dashboard.message.placeholder')}
               value={dailyMessage}
               onChange={(e) => setDailyMessage(e.target.value)}
               className="min-h-[100px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
@@ -108,7 +110,7 @@ export default function Dashboard() {
           {/* Weather Mood */}
           <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
             <h3 className="text-lg font-medium text-foreground mb-4">
-              Météo intérieure
+              {t('dashboard.weather.title')}
             </h3>
             <div className="flex gap-3">
               {weatherMoods.map((mood) => (
@@ -119,7 +121,7 @@ export default function Dashboard() {
                   className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
                 >
                   <mood.icon className="w-6 h-6" />
-                  <span className="text-sm">{mood.label}</span>
+                  <span className="text-sm">{t(mood.labelKey)}</span>
                 </Button>
               ))}
             </div>
@@ -128,7 +130,7 @@ export default function Dashboard() {
           {/* Emotion Mood */}
           <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
             <h3 className="text-lg font-medium text-foreground mb-4">
-              État émotionnel
+              {t('dashboard.emotion.title')}
             </h3>
             <div className="flex gap-3">
               {emotionMoods.map((mood) => (
@@ -139,7 +141,7 @@ export default function Dashboard() {
                   className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
                 >
                   <mood.icon className={`w-6 h-6 ${mood.color}`} />
-                  <span className="text-sm">{mood.label}</span>
+                  <span className="text-sm">{t(mood.labelKey)}</span>
                 </Button>
               ))}
             </div>
@@ -150,11 +152,11 @@ export default function Dashboard() {
             <div className="flex items-center gap-3 mb-4">
               <Music className="w-5 h-5 text-primary" />
               <h3 className="text-lg font-medium text-foreground">
-                Musique du moment
+                {t('dashboard.music.title')}
               </h3>
             </div>
             <Textarea
-              placeholder="Que écoutes-tu ? Quelle ambiance musicale te correspond..."
+              placeholder={t('dashboard.music.placeholder')}
               value={currentMusic}
               onChange={(e) => setCurrentMusic(e.target.value)}
               className="min-h-[80px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
@@ -171,17 +173,17 @@ export default function Dashboard() {
           >
             <Card className="p-6 bg-primary/5 border-primary/20">
               <h3 className="text-lg font-medium text-foreground mb-3">
-                Ton mood d'aujourd'hui ✨
+                {t('dashboard.summary.title')}
               </h3>
               <div className="space-y-2 text-sm text-muted-foreground">
                 {selectedWeather && (
-                  <p>🌤️ Météo intérieure : {weatherMoods.find(m => m.value === selectedWeather)?.label}</p>
+                  <p>🌤️ {t('dashboard.weather.title')} : {t(weatherMoods.find(m => m.value === selectedWeather)?.labelKey || '')}</p>
                 )}
                 {selectedEmotion && (
-                  <p>💭 État émotionnel : {emotionMoods.find(m => m.value === selectedEmotion)?.label}</p>
+                  <p>💭 {t('dashboard.emotion.title')} : {t(emotionMoods.find(m => m.value === selectedEmotion)?.labelKey || '')}</p>
                 )}
                 {currentMusic && (
-                  <p>🎵 Ambiance musicale notée</p>
+                  <p>🎵 {t('dashboard.music.title')} {t('dashboard.music.placeholder').toLowerCase()}</p>
                 )}
                 {dailyMessage && (
                   <p>💝 Message personnel enregistré</p>

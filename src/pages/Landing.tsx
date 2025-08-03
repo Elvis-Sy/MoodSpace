@@ -2,27 +2,29 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Heart, Palette } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useLanguage } from "@/contexts/LanguageProvider";
 
 const features = [
   {
     icon: Heart,
-    title: "Mood Tracking",
-    description: "Suivez vos émotions avec douceur et bienveillance"
+    titleKey: "landing.features.mood.title",
+    descKey: "landing.features.mood.desc"
   },
   {
     icon: Palette,
-    title: "Moodboard Créatif",
-    description: "Organisez vos inspirations visuelles en toute simplicité"
+    titleKey: "landing.features.moodboard.title", 
+    descKey: "landing.features.moodboard.desc"
   },
   {
     icon: Sparkles,
-    title: "Zen & Minimal",
-    description: "Une interface apaisante pour stimuler votre créativité"
+    titleKey: "landing.features.zen.title",
+    descKey: "landing.features.zen.desc"
   }
 ];
 
 export default function Landing() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-accent/20 flex flex-col items-center justify-center p-6">
@@ -45,7 +47,7 @@ export default function Landing() {
             Mood<span className="text-primary font-medium">Space</span>
           </h1>
           <p className="text-xl md:text-2xl text-muted-foreground font-light">
-            Votre espace zen pour créer, ressentir et s'organiser
+            {t('landing.subtitle')}
           </p>
         </motion.div>
 
@@ -58,7 +60,7 @@ export default function Landing() {
         >
           {features.map((feature, index) => (
             <motion.div
-              key={feature.title}
+              key={feature.titleKey}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 + index * 0.2, duration: 0.6 }}
@@ -69,10 +71,10 @@ export default function Landing() {
                 <feature.icon className="w-6 h-6 text-primary" />
               </div>
               <h3 className="text-lg font-medium text-foreground mb-2">
-                {feature.title}
+                {t(feature.titleKey)}
               </h3>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                {feature.description}
+                {t(feature.descKey)}
               </p>
             </motion.div>
           ))}
@@ -89,7 +91,7 @@ export default function Landing() {
             size="lg"
             className="px-8 py-4 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 animate-pulse-soft"
           >
-            Accéder à MoodSpace
+            {t('landing.cta')}
           </Button>
         </motion.div>
 
@@ -100,7 +102,7 @@ export default function Landing() {
           transition={{ delay: 1.4, duration: 0.6 }}
           className="mt-6 text-sm text-muted-foreground"
         >
-          Aucune inscription requise • Fonctionne hors ligne • 100% privé
+          {t('landing.footer')}
         </motion.p>
       </motion.div>
 

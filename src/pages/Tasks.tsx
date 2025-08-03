@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Check, X } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageProvider";
 
 interface Task {
   id: string;
@@ -13,6 +14,7 @@ interface Task {
 }
 
 export default function Tasks() {
+  const { t } = useLanguage();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTask, setNewTask] = useState("");
 
@@ -75,10 +77,10 @@ export default function Tasks() {
           className="text-center"
         >
           <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans">
-            Mes 3 tâches du jour
+            {t('tasks.title')}
           </h1>
           <p className="text-muted-foreground">
-            Concentrez-vous sur l'essentiel, une tâche à la fois
+            {t('tasks.subtitle')}
           </p>
         </motion.div>
 
@@ -92,7 +94,7 @@ export default function Tasks() {
             <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
               <div className="flex gap-3">
                 <Input
-                  placeholder="Ajouter une nouvelle tâche..."
+                  placeholder={t('tasks.add.placeholder')}
                   value={newTask}
                   onChange={(e) => setNewTask(e.target.value)}
                   onKeyPress={handleKeyPress}
