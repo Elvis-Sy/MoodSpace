@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer, Sparkles, Palette } from "lucide-react";
+import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer, Sparkles, Palette, Monitor } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "./ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
@@ -17,8 +17,28 @@ const navItems = [
 
 export default function Navigation() {
   const location = useLocation();
-  const { theme, setTheme } = useTheme();
+  const { theme, effectiveTheme, setTheme } = useTheme();
   const { t } = useLanguage();
+
+  const cycleTheme = () => {
+    if (theme === "light") {
+      setTheme("dark");
+    } else if (theme === "dark") {
+      setTheme("system");
+    } else {
+      setTheme("light");
+    }
+  };
+
+  const getThemeIcon = () => {
+    if (theme === "system") {
+      return <Monitor className="h-5 w-5" />;
+    } else if (effectiveTheme === "light") {
+      return <Moon className="h-5 w-5" />;
+    } else {
+      return <Sun className="h-5 w-5" />;
+    }
+  };
 
   return (
     <motion.nav
@@ -56,14 +76,11 @@ export default function Navigation() {
         <Button
           variant="ghost"
           size="icon"
-          onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+          onClick={cycleTheme}
           className="p-2 rounded-2xl"
+          title={`Mode: ${theme}`}
         >
-          {theme === "light" ? (
-            <Moon className="h-5 w-5" />
-          ) : (
-            <Sun className="h-5 w-5" />
-          )}
+          {getThemeIcon()}
         </Button>
       </div>
     </motion.nav>

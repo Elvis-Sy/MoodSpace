@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/contexts/LanguageProvider";
+import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
+import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import Landing from "./pages/Landing";
 import Dashboard from "./pages/Dashboard";
 import Tasks from "./pages/Tasks";
@@ -18,27 +20,36 @@ import Navigation from "./components/Navigation";
 
 const queryClient = new QueryClient();
 
+function AppContent() {
+  useKeyboardShortcuts();
+  useSmartNotifications();
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/dashboard" element={<><Dashboard /><Navigation /></>} />
+        <Route path="/tasks" element={<><Tasks /><Navigation /></>} />
+        <Route path="/moodboard" element={<><Moodboard /><Navigation /></>} />
+        <Route path="/pomodoro" element={<><PomodoroTimer /><Navigation /></>} />
+        <Route path="/cards" element={<><AestheticCards /><Navigation /></>} />
+        <Route path="/themes" element={<><ThemeCustomizer /><Navigation /></>} />
+        <Route path="/settings" element={<><Settings /><Navigation /></>} />
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="light">
+    <ThemeProvider defaultTheme="system">
       <LanguageProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Landing />} />
-              <Route path="/dashboard" element={<><Dashboard /><Navigation /></>} />
-              <Route path="/tasks" element={<><Tasks /><Navigation /></>} />
-              <Route path="/moodboard" element={<><Moodboard /><Navigation /></>} />
-              <Route path="/pomodoro" element={<><PomodoroTimer /><Navigation /></>} />
-              <Route path="/cards" element={<><AestheticCards /><Navigation /></>} />
-              <Route path="/themes" element={<><ThemeCustomizer /><Navigation /></>} />
-              <Route path="/settings" element={<><Settings /><Navigation /></>} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </BrowserRouter>
+          <AppContent />
         </TooltipProvider>
       </LanguageProvider>
     </ThemeProvider>

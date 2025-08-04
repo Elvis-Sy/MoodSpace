@@ -15,7 +15,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 
 export default function Settings() {
-  const { theme, setTheme } = useTheme();
+  const { theme, effectiveTheme, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const { toast } = useToast();
 
@@ -121,7 +121,7 @@ export default function Settings() {
                 {t('settings.theme.title')}
               </h2>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <Button
                 variant={theme === "light" ? "default" : "outline"}
                 onClick={() => setTheme("light")}
@@ -138,7 +138,20 @@ export default function Settings() {
                 <Moon className="w-5 h-5" />
                 {t('settings.theme.dark')}
               </Button>
+              <Button
+                variant={theme === "system" ? "default" : "outline"}
+                onClick={() => setTheme("system")}
+                className="flex items-center gap-2 h-auto py-4 rounded-2xl"
+              >
+                <Monitor className="w-5 h-5" />
+                Système
+              </Button>
             </div>
+            {theme === "system" && (
+              <div className="mt-3 text-sm text-muted-foreground text-center">
+                Mode actuel : {effectiveTheme === "dark" ? "Sombre" : "Clair"}
+              </div>
+            )}
           </Card>
         </motion.div>
 

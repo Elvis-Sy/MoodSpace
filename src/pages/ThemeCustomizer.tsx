@@ -30,12 +30,19 @@ interface CustomTheme {
     background: string;
     card: string;
   };
+  darkColors?: {
+    primary: string;
+    secondary: string;
+    accent: string;
+    background: string;
+    card: string;
+  };
   gradients: string[];
   target: string;
 }
 
 export default function ThemeCustomizer() {
-  const { theme, setTheme } = useTheme();
+  const { theme, effectiveTheme, setTheme } = useTheme();
   const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedCustomTheme, setSelectedCustomTheme] = useState<string | null>(null);
@@ -53,6 +60,13 @@ export default function ThemeCustomizer() {
         background: "320 30% 98%",
         card: "320 40% 96%"
       },
+      darkColors: {
+        primary: "330 70% 60%",
+        secondary: "320 30% 15%",
+        accent: "300 60% 25%",
+        background: "320 20% 8%",
+        card: "320 25% 12%"
+      },
       gradients: ["from-pink-200 to-purple-300", "from-rose-200 to-pink-300"],
       target: "girls"
     },
@@ -62,6 +76,13 @@ export default function ThemeCustomizer() {
       description: "Futuriste et technologique",
       icon: Zap,
       colors: {
+        primary: "200 100% 70%",
+        secondary: "210 40% 85%",
+        accent: "180 60% 80%",
+        background: "220 15% 96%",
+        card: "220 20% 92%"
+      },
+      darkColors: {
         primary: "200 100% 60%",
         secondary: "210 50% 15%",
         accent: "180 80% 50%",
@@ -77,6 +98,13 @@ export default function ThemeCustomizer() {
       description: "Pour les vrais gamers",
       icon: Gamepad2,
       colors: {
+        primary: "120 80% 60%",
+        secondary: "240 40% 85%",
+        accent: "60 70% 70%",
+        background: "240 15% 96%",
+        card: "240 20% 92%"
+      },
+      darkColors: {
         primary: "120 100% 50%",
         secondary: "240 100% 25%",
         accent: "60 100% 50%",
@@ -98,6 +126,13 @@ export default function ThemeCustomizer() {
         background: "90 20% 97%",
         card: "90 30% 94%"
       },
+      darkColors: {
+        primary: "120 50% 60%",
+        secondary: "80 30% 15%",
+        accent: "100 40% 25%",
+        background: "90 20% 8%",
+        card: "90 25% 12%"
+      },
       gradients: ["from-green-200 to-emerald-300", "from-lime-200 to-green-300"],
       target: "nature"
     },
@@ -107,6 +142,13 @@ export default function ThemeCustomizer() {
       description: "Mystique et cosmique",
       icon: Star,
       colors: {
+        primary: "260 70% 70%",
+        secondary: "280 40% 85%",
+        accent: "240 60% 80%",
+        background: "270 20% 96%",
+        card: "270 25% 92%"
+      },
+      darkColors: {
         primary: "260 80% 65%",
         secondary: "280 40% 15%",
         accent: "240 100% 80%",
@@ -128,6 +170,13 @@ export default function ThemeCustomizer() {
         background: "35 25% 97%",
         card: "35 35% 94%"
       },
+      darkColors: {
+        primary: "25 85% 65%",
+        secondary: "45 40% 15%",
+        accent: "15 70% 25%",
+        background: "35 25% 8%",
+        card: "35 30% 12%"
+      },
       gradients: ["from-orange-300 to-red-400", "from-yellow-300 to-orange-400"],
       target: "warm"
     },
@@ -142,6 +191,13 @@ export default function ThemeCustomizer() {
         accent: "270 80% 75%",
         background: "300 25% 96%",
         card: "300 35% 93%"
+      },
+      darkColors: {
+        primary: "290 70% 65%",
+        secondary: "310 40% 15%",
+        accent: "270 60% 25%",
+        background: "300 25% 8%",
+        card: "300 30% 12%"
       },
       gradients: ["from-purple-300 to-pink-400", "from-violet-300 to-purple-400"],
       target: "magic"
@@ -158,6 +214,13 @@ export default function ThemeCustomizer() {
         background: "210 25% 96%",
         card: "210 35% 92%"
       },
+      darkColors: {
+        primary: "200 70% 60%",
+        secondary: "220 40% 15%",
+        accent: "180 60% 25%",
+        background: "210 25% 8%",
+        card: "210 30% 12%"
+      },
       gradients: ["from-blue-300 to-cyan-400", "from-sky-300 to-blue-400"],
       target: "calm"
     }
@@ -166,12 +229,17 @@ export default function ThemeCustomizer() {
   const applyCustomTheme = (customTheme: CustomTheme) => {
     const root = document.documentElement;
     
+    // Choose colors based on current effective theme
+    const colorsToApply = effectiveTheme === "dark" && customTheme.darkColors 
+      ? customTheme.darkColors 
+      : customTheme.colors;
+    
     // Apply custom colors
-    root.style.setProperty('--primary', customTheme.colors.primary);
-    root.style.setProperty('--secondary', customTheme.colors.secondary);
-    root.style.setProperty('--accent', customTheme.colors.accent);
-    root.style.setProperty('--background', customTheme.colors.background);
-    root.style.setProperty('--card', customTheme.colors.card);
+    root.style.setProperty('--primary', colorsToApply.primary);
+    root.style.setProperty('--secondary', colorsToApply.secondary);
+    root.style.setProperty('--accent', colorsToApply.accent);
+    root.style.setProperty('--background', colorsToApply.background);
+    root.style.setProperty('--card', colorsToApply.card);
     
     // Store in localStorage
     localStorage.setItem('custom-theme', JSON.stringify(customTheme));
@@ -179,7 +247,7 @@ export default function ThemeCustomizer() {
     
     toast({
       title: `Thème ${customTheme.name} activé !`,
-      description: customTheme.description,
+      description: `${customTheme.description} (Mode ${effectiveTheme === "dark" ? "sombre" : "clair"})`,
     });
   };
 
@@ -189,7 +257,7 @@ export default function ThemeCustomizer() {
     
     // Reset to default theme
     const root = document.documentElement;
-    const isLight = theme === 'light';
+    const isLight = effectiveTheme === 'light';
     
     if (isLight) {
       root.style.setProperty('--primary', '250 40% 60%');
