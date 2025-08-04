@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer } from "lucide-react";
+import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer, Sparkles, Palette } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "./ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
@@ -8,8 +8,10 @@ import { Button } from "./ui/button";
 const navItems = [
   { path: "/dashboard", icon: Home, labelKey: "nav.home" },
   { path: "/moodboard", icon: ImageIcon, labelKey: "nav.moodboard" },
+  { path: "/cards", icon: Sparkles, labelKey: "nav.cards" },
   { path: "/tasks", icon: CheckSquare, labelKey: "nav.tasks" },
   { path: "/pomodoro", icon: Timer, labelKey: "pomodoro.title" },
+  { path: "/themes", icon: Palette, labelKey: "nav.themes" },
   { path: "/settings", icon: Settings, labelKey: "nav.settings" },
 ];
 

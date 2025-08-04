@@ -25,6 +25,8 @@ const translations = {
     // Navigation
     'nav.home': 'Accueil',
     'nav.moodboard': 'Moodboard',
+    'nav.cards': 'Cartes',
+    'nav.themes': 'Thèmes',
     'nav.tasks': 'Tâches',
     'nav.settings': 'Paramètres',
 
@@ -107,6 +109,8 @@ const translations = {
     // Navigation
     'nav.home': 'Home',
     'nav.moodboard': 'Moodboard',
+    'nav.cards': 'Cards',
+    'nav.themes': 'Themes',
     'nav.tasks': 'Tasks',
     'nav.settings': 'Settings',
 

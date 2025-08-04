@@ -11,6 +11,8 @@ import Tasks from "./pages/Tasks";
 import Moodboard from "./pages/Moodboard";
 import Settings from "./pages/Settings";
 import PomodoroTimer from "./pages/PomodoroTimer";
+import AestheticCards from "./pages/AestheticCards";
+import ThemeCustomizer from "./pages/ThemeCustomizer";
 import NotFound from "./pages/NotFound";
 import Navigation from "./components/Navigation";
 
@@ -30,6 +32,8 @@ const App = () => (
               <Route path="/tasks" element={<><Tasks /><Navigation /></>} />
               <Route path="/moodboard" element={<><Moodboard /><Navigation /></>} />
               <Route path="/pomodoro" element={<><PomodoroTimer /><Navigation /></>} />
+              <Route path="/cards" element={<><AestheticCards /><Navigation /></>} />
+              <Route path="/themes" element={<><ThemeCustomizer /><Navigation /></>} />
               <Route path="/settings" element={<><Settings /><Navigation /></>} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />

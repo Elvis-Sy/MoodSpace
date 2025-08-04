@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Play, Pause, RotateCcw, Coffee } from "lucide-react";
+import { Play, Pause, RotateCcw, Coffee, Music, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
 
 const WORK_TIME = 25 * 60; // 25 minutes
@@ -17,7 +17,17 @@ export default function PomodoroTimer() {
   const [mode, setMode] = useState<TimerMode>('work');
   const [state, setState] = useState<TimerState>('idle');
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const [musicEnabled, setMusicEnabled] = useState(false);
+  const [currentTrack, setCurrentTrack] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const musicTracks = [
+    { name: "Focus Ambience", url: "https://www.bensound.com/bensound-music/bensound-relaxing.mp3" },
+    { name: "Nature Sounds", url: "https://www.bensound.com/bensound-music/bensound-sunny.mp3" },
+    { name: "Zen Garden", url: "https://www.bensound.com/bensound-music/bensound-dreams.mp3" },
+    { name: "Coffee Shop", url: "https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3" }
+  ];
 
   // Load saved state
   useEffect(() => {
@@ -91,16 +101,44 @@ export default function PomodoroTimer() {
       Notification.requestPermission();
     }
     setState('running');
+    
+    if (musicEnabled && audioRef.current) {
+      audioRef.current.play().catch(console.error);
+    }
   };
 
   const pauseTimer = () => {
     setState('paused');
+    
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
   };
 
   const resetTimer = () => {
     setState('idle');
     setMode('work');
     setTimeLeft(WORK_TIME);
+    
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+  };
+
+  const toggleMusic = () => {
+    setMusicEnabled(!musicEnabled);
+    
+    if (!musicEnabled && audioRef.current && state === 'running') {
+      audioRef.current.play().catch(console.error);
+    } else if (audioRef.current) {
+      audioRef.current.pause();
+    }
+  };
+
+  const nextTrack = () => {
+    const newTrack = (currentTrack + 1) % musicTracks.length;
+    setCurrentTrack(newTrack);
   };
 
   const formatTime = (seconds: number) => {
@@ -259,6 +297,69 @@ export default function PomodoroTimer() {
                 <RotateCcw className="w-5 h-5" />
               </Button>
             </div>
+          </Card>
+        </motion.div>
+
+        {/* Music Controls */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4 }}
+        >
+          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
+                <Music className="w-5 h-5 text-primary" />
+                Musique d'ambiance
+              </h3>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={toggleMusic}
+                className="rounded-full"
+              >
+                {musicEnabled ? (
+                  <Volume2 className="w-4 h-4 text-primary" />
+                ) : (
+                  <VolumeX className="w-4 h-4 text-muted-foreground" />
+                )}
+              </Button>
+            </div>
+            
+            <div className="space-y-3">
+              <div className="text-sm text-muted-foreground">
+                Piste: {musicTracks[currentTrack].name}
+              </div>
+              
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={nextTrack}
+                  className="rounded-2xl flex-1"
+                  disabled={!musicEnabled}
+                >
+                  Piste suivante
+                </Button>
+                <Button
+                  variant={musicEnabled ? "default" : "outline"}
+                  size="sm"
+                  onClick={toggleMusic}
+                  className="rounded-2xl px-6"
+                >
+                  {musicEnabled ? "Arrêter" : "Jouer"}
+                </Button>
+              </div>
+            </div>
+            
+            {/* Hidden audio element */}
+            <audio
+              ref={audioRef}
+              src={musicTracks[currentTrack].url}
+              loop
+              preload="none"
+              style={{ display: 'none' }}
+            />
           </Card>
         </motion.div>
 
