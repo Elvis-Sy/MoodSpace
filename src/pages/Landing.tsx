@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, Heart, Palette } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import MoodHistory from "@/components/MoodHistory";
 
 const features = [
   {
@@ -89,7 +90,7 @@ export default function Landing() {
           <Button
             onClick={() => navigate("/dashboard")}
             size="lg"
-            className="px-8 py-4 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 animate-pulse-soft"
+            className="px-8 py-4 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300"
           >
             {t('landing.cta')}
           </Button>
@@ -105,6 +106,11 @@ export default function Landing() {
           {t('landing.footer')}
         </motion.p>
       </motion.div>
+
+      {/* Mood History Section */}
+      <div className="mt-16 w-full max-w-6xl mx-auto px-6">
+        <MoodHistory />
+      </div>
 
       {/* Floating Elements */}
       <motion.div
