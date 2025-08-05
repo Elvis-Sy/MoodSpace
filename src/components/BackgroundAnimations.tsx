@@ -84,13 +84,15 @@ const SnowAnimation = () => {
 
 const ParticlesAnimation = () => {
   const particles = useMemo(() => 
-    Array.from({ length: 25 }, (_, i) => ({
+    Array.from({ length: 30 }, (_, i) => ({
       id: i,
-      size: Math.random() * 4 + 1,
-      delay: Math.random() * 10,
-      duration: Math.random() * 20 + 15,
+      size: Math.random() * 8 + 3,
+      delay: Math.random() * 5,
+      duration: Math.random() * 8 + 4,
       left: Math.random() * 100,
       top: Math.random() * 100,
+      xMovement: Math.random() * 200 - 100,
+      yMovement: Math.random() * 200 - 100,
     })), []
   );
 
@@ -99,7 +101,7 @@ const ParticlesAnimation = () => {
       {particles.map((particle) => (
         <motion.div
           key={particle.id}
-          className="absolute bg-accent/40 rounded-full"
+          className="absolute bg-primary/60 rounded-full blur-[0.5px]"
           style={{
             width: particle.size,
             height: particle.size,
@@ -107,9 +109,10 @@ const ParticlesAnimation = () => {
             top: `${particle.top}%`,
           }}
           animate={{
-            scale: [0, 1, 0],
-            opacity: [0, 0.8, 0],
-            rotate: [0, 180, 360],
+            x: [0, particle.xMovement, -particle.xMovement * 0.5, particle.xMovement * 0.3, 0],
+            y: [0, particle.yMovement, -particle.yMovement * 0.3, particle.yMovement * 0.7, 0],
+            scale: [0.5, 1.2, 0.8, 1, 0.5],
+            opacity: [0, 0.9, 0.6, 0.9, 0],
           }}
           transition={{
             duration: particle.duration,
