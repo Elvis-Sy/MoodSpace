@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Heart, Sun, Cloud, CloudRain, Music, Smile, Meh, Frown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import MoodHistory from "@/components/MoodHistory";
 
 const weatherMoods = [
   { icon: Sun, labelKey: "dashboard.weather.sunny", value: "sunny" },
@@ -192,6 +193,16 @@ export default function Dashboard() {
             </Card>
           </motion.div>
         )}
+
+        {/* Mood History Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.8 }}
+          className="mt-8"
+        >
+          <MoodHistory />
+        </motion.div>
       </motion.div>
     </div>
   );
