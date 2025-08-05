@@ -20,24 +20,30 @@ import Navigation from "./components/Navigation";
 
 const queryClient = new QueryClient();
 
-function AppContent() {
+function AppWithHooks() {
   useKeyboardShortcuts();
   useSmartNotifications();
 
   return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/dashboard" element={<><Dashboard /><Navigation /></>} />
+      <Route path="/tasks" element={<><Tasks /><Navigation /></>} />
+      <Route path="/moodboard" element={<><Moodboard /><Navigation /></>} />
+      <Route path="/pomodoro" element={<><PomodoroTimer /><Navigation /></>} />
+      <Route path="/cards" element={<><AestheticCards /><Navigation /></>} />
+      <Route path="/themes" element={<><ThemeCustomizer /><Navigation /></>} />
+      <Route path="/settings" element={<><Settings /><Navigation /></>} />
+      {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
+
+function AppContent() {
+  return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/dashboard" element={<><Dashboard /><Navigation /></>} />
-        <Route path="/tasks" element={<><Tasks /><Navigation /></>} />
-        <Route path="/moodboard" element={<><Moodboard /><Navigation /></>} />
-        <Route path="/pomodoro" element={<><PomodoroTimer /><Navigation /></>} />
-        <Route path="/cards" element={<><AestheticCards /><Navigation /></>} />
-        <Route path="/themes" element={<><ThemeCustomizer /><Navigation /></>} />
-        <Route path="/settings" element={<><Settings /><Navigation /></>} />
-        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+      <AppWithHooks />
     </BrowserRouter>
   );
 }
