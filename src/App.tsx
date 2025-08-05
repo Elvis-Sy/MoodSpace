@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/contexts/LanguageProvider";
+import { AnimationProvider } from "@/contexts/AnimationProvider";
+import BackgroundAnimations from "@/components/BackgroundAnimations";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import Landing from "./pages/Landing";
@@ -52,11 +54,14 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ThemeProvider defaultTheme="system">
       <LanguageProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <AppContent />
-        </TooltipProvider>
+        <AnimationProvider>
+          <TooltipProvider>
+            <BackgroundAnimations />
+            <Toaster />
+            <Sonner />
+            <AppContent />
+          </TooltipProvider>
+        </AnimationProvider>
       </LanguageProvider>
     </ThemeProvider>
   </QueryClientProvider>

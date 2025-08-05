@@ -1,8 +1,10 @@
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useTheme } from "@/components/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { useAnimation } from "@/contexts/AnimationProvider";
 import { 
   Monitor, 
   Moon, 
@@ -10,13 +12,18 @@ import {
   Download, 
   Trash2, 
   Globe,
-  Palette
+  Palette,
+  Sparkles,
+  Snowflake,
+  Circle,
+  Bug
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Settings() {
   const { theme, effectiveTheme, setTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
+  const { animationType, setAnimationType, isAnimationEnabled, setIsAnimationEnabled } = useAnimation();
   const { toast } = useToast();
 
   const exportData = () => {
@@ -184,6 +191,79 @@ export default function Settings() {
                 🇬🇧 {t('settings.language.english')}
               </Button>
             </div>
+          </Card>
+        </motion.div>
+
+        {/* Animation Settings */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.45 }}
+        >
+          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
+            <div className="flex items-center gap-3 mb-4">
+              <Sparkles className="w-5 h-5 text-primary" />
+              <h2 className="text-lg font-medium text-foreground">
+                Animations de fond
+              </h2>
+            </div>
+            
+            <div className="flex items-center justify-between mb-4">
+              <span className="text-sm font-medium text-foreground">Activer les animations</span>
+              <Switch
+                checked={isAnimationEnabled}
+                onCheckedChange={setIsAnimationEnabled}
+              />
+            </div>
+
+            {isAnimationEnabled && (
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground mb-3">
+                  Choisissez le type d'animation de fond
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button
+                    variant={animationType === "bubbles" ? "default" : "outline"}
+                    onClick={() => setAnimationType("bubbles")}
+                    className="flex items-center gap-2 h-auto py-3 rounded-2xl"
+                  >
+                    <Circle className="w-4 h-4" />
+                    Bulles
+                  </Button>
+                  <Button
+                    variant={animationType === "snow" ? "default" : "outline"}
+                    onClick={() => setAnimationType("snow")}
+                    className="flex items-center gap-2 h-auto py-3 rounded-2xl"
+                  >
+                    <Snowflake className="w-4 h-4" />
+                    Neige
+                  </Button>
+                  <Button
+                    variant={animationType === "particles" ? "default" : "outline"}
+                    onClick={() => setAnimationType("particles")}
+                    className="flex items-center gap-2 h-auto py-3 rounded-2xl"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    Particules
+                  </Button>
+                  <Button
+                    variant={animationType === "fireflies" ? "default" : "outline"}
+                    onClick={() => setAnimationType("fireflies")}
+                    className="flex items-center gap-2 h-auto py-3 rounded-2xl"
+                  >
+                    <Bug className="w-4 h-4" />
+                    Lucioles
+                  </Button>
+                </div>
+                <Button
+                  variant={animationType === "none" ? "default" : "outline"}
+                  onClick={() => setAnimationType("none")}
+                  className="w-full h-auto py-3 rounded-2xl"
+                >
+                  Aucune animation
+                </Button>
+              </div>
+            )}
           </Card>
         </motion.div>
 
