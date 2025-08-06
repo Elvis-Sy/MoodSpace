@@ -18,7 +18,7 @@ const BubblesAnimation = () => {
       {bubbles.map((bubble) => (
         <motion.div
           key={bubble.id}
-          className="absolute bg-primary/10 rounded-full"
+          className="absolute bg-primary/20 dark:bg-primary/10 rounded-full"
           style={{
             width: bubble.size,
             height: bubble.size,
@@ -58,7 +58,7 @@ const SnowAnimation = () => {
       {snowflakes.map((flake) => (
         <motion.div
           key={flake.id}
-          className="absolute bg-white/70 rounded-full"
+          className="absolute bg-foreground/40 dark:bg-white/70 rounded-full"
           style={{
             width: flake.size,
             height: flake.size,
@@ -101,7 +101,7 @@ const ParticlesAnimation = () => {
       {particles.map((particle) => (
         <motion.div
           key={particle.id}
-          className="absolute bg-primary/60 rounded-full blur-[0.5px]"
+          className="absolute bg-primary/70 dark:bg-primary/60 rounded-full blur-[0.5px]"
           style={{
             width: particle.size,
             height: particle.size,
@@ -142,7 +142,7 @@ const FirefliesAnimation = () => {
       {fireflies.map((firefly) => (
         <motion.div
           key={firefly.id}
-          className="absolute bg-yellow-400/80 rounded-full blur-sm"
+          className="absolute bg-yellow-400/90 dark:bg-yellow-400/80 rounded-full blur-sm"
           style={{
             width: firefly.size,
             height: firefly.size,

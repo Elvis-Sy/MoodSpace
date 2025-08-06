@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Heart, Sun, Cloud, CloudRain, Music, Smile, Meh, Frown } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import MoodHistory from "@/components/MoodHistory";
+import MoodCalculation from "@/components/MoodCalculation";
+import AIChatBubble from "@/components/AIChatBubble";
 
 const weatherMoods = [
   { icon: Sun, labelKey: "dashboard.weather.sunny", value: "sunny" },
@@ -203,7 +205,18 @@ export default function Dashboard() {
         >
           <MoodHistory />
         </motion.div>
+
+        {/* Mood Calculation Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.0 }}
+          className="mt-8"
+        >
+          <MoodCalculation />
+        </motion.div>
       </motion.div>
+      <AIChatBubble />
     </div>
   );
 }
