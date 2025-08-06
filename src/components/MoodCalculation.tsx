@@ -36,7 +36,7 @@ export default function MoodCalculation() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <Card className="glass dark:glass-dark border border-border/50">
+      <Card className="border border-border/50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Calculator className="h-5 w-5 text-primary" />

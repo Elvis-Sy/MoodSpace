@@ -71,7 +71,7 @@ export default function Navigation() {
       <motion.nav
         initial={{ y: 100 }}
         animate={{ y: 0 }}
-        className="fixed bottom-0 left-0 right-0 z-50 glass dark:glass-dark border-t"
+        className="fixed bottom-0 left-0 right-0 z-50 backdrop-blur-sm border-t"
       >
         <div className="flex items-center justify-around px-2 py-3 max-w-md mx-auto">
           {navItems.map(({ path, icon: Icon, labelKey }) => {

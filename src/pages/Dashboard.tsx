@@ -121,7 +121,7 @@ export default function Dashboard() {
                   key={mood.value}
                   variant={selectedWeather === mood.value ? "default" : "outline"}
                   onClick={() => setSelectedWeather(mood.value)}
-                  className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
+                  className="flex-1 group flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
                 >
                   <mood.icon className="w-6 h-6" />
                   <span className="text-sm">{t(mood.labelKey)}</span>
@@ -143,7 +143,7 @@ export default function Dashboard() {
                   onClick={() => setSelectedEmotion(mood.value)}
                   className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
                 >
-                  <mood.icon className={`w-6 h-6 ${mood.color}`} />
+                  <mood.icon className={`w-6 h-6 ${selectedEmotion === mood.value ? "text-white" : mood.color}`} />
                   <span className="text-sm">{t(mood.labelKey)}</span>
                 </Button>
               ))}
