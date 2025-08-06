@@ -77,7 +77,7 @@ export default function Navigation() {
           variant="ghost"
           size="icon"
           onClick={cycleTheme}
-          className="p-2 rounded-2xl text-foreground/80 hover:text-foreground hover:bg-accent/50 transition-colors"
+          className="p-2 rounded-2xl text-foreground bg-background/50 hover:text-foreground hover:bg-accent border border-border/50 transition-colors"
           title={`Mode: ${theme}`}
         >
           {getThemeIcon()}

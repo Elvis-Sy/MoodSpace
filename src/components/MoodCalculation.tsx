@@ -36,13 +36,13 @@ export default function MoodCalculation() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <Card className="glass dark:glass-dark">
+      <Card className="glass dark:glass-dark border border-border/50">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calculator className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-foreground">
+            <Calculator className="h-5 w-5 text-primary" />
             Comment calculons-nous votre note d'humeur ?
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-muted-foreground">
             Votre note d'humeur est calculée selon une formule intelligente qui prend en compte plusieurs facteurs
           </CardDescription>
         </CardHeader>
@@ -53,7 +53,7 @@ export default function MoodCalculation() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
-              className="flex items-start gap-3 p-3 rounded-lg bg-background/50"
+              className="flex items-start gap-3 p-3 rounded-lg bg-card/50 border border-border/30"
             >
               <factor.icon className={`h-5 w-5 mt-0.5 ${factor.color}`} />
               <div className="flex-1">
@@ -64,10 +64,10 @@ export default function MoodCalculation() {
             </motion.div>
           ))}
           
-          <div className="mt-6 p-4 rounded-lg bg-accent/20 border-l-4 border-primary">
+          <div className="mt-6 p-4 rounded-lg bg-primary/10 border border-primary/20">
             <h4 className="font-medium text-foreground mb-2">Formule de calcul :</h4>
             <p className="text-sm text-muted-foreground">
-              <code className="bg-background/50 px-2 py-1 rounded text-xs">
+              <code className="bg-muted/50 px-2 py-1 rounded text-xs text-foreground/90">
                 Score = (Note × 0.4) + (Fréquence × 0.25) + (Tendance × 0.35)
               </code>
             </p>

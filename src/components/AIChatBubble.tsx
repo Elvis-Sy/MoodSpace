@@ -79,7 +79,7 @@ export default function AIChatBubble() {
     <>
       {/* Chat Bubble Button */}
       <motion.div
-        className="fixed bottom-20 right-6 z-40"
+        className="fixed bottom-32 right-6 z-40"
         initial={{ scale: 0 }}
         animate={{ scale: 1 }}
         transition={{ delay: 1, type: "spring", stiffness: 200 }}
@@ -111,27 +111,27 @@ export default function AIChatBubble() {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            className="fixed inset-0 z-50 flex items-end justify-end p-4 pointer-events-none"
+            className="fixed inset-0 z-50 flex items-center justify-end p-4 pr-8 pb-40 pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
             <motion.div
               className="pointer-events-auto"
-              initial={{ scale: 0.8, opacity: 0, x: 100, y: 100 }}
+              initial={{ scale: 0.8, opacity: 0, x: 100, y: 50 }}
               animate={{ scale: 1, opacity: 1, x: 0, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0, x: 100, y: 100 }}
+              exit={{ scale: 0.8, opacity: 0, x: 100, y: 50 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
             >
-              <Card className="w-80 h-96 glass dark:glass-dark shadow-2xl flex flex-col">
+              <Card className="w-80 h-96 glass dark:glass-dark shadow-2xl flex flex-col border border-border/50">
                 {/* Header */}
-                <div className="flex items-center justify-between p-4 border-b border-border/50">
+                <div className="flex items-center justify-between p-4 border-b border-border/50 bg-card/80">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-r from-primary to-accent flex items-center justify-center">
                       <Sparkles className="h-4 w-4 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-medium">Assistant IA</h3>
+                      <h3 className="font-medium text-foreground">Assistant IA</h3>
                       <p className="text-xs text-muted-foreground">En ligne</p>
                     </div>
                   </div>
@@ -139,7 +139,7 @@ export default function AIChatBubble() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setIsOpen(false)}
-                    className="h-8 w-8"
+                    className="h-8 w-8 hover:bg-accent/50"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -187,19 +187,20 @@ export default function AIChatBubble() {
                 </ScrollArea>
 
                 {/* Input */}
-                <div className="p-4 border-t border-border/50">
+                <div className="p-4 border-t border-border/50 bg-card/80">
                   <div className="flex gap-2">
                     <Input
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyPress={handleKeyPress}
                       placeholder="Tapez votre message..."
-                      className="flex-1"
+                      className="flex-1 bg-background/70 border-border/50"
                     />
                     <Button
                       onClick={handleSendMessage}
                       size="icon"
                       disabled={!inputValue.trim() || isTyping}
+                      className="bg-primary hover:bg-primary/90"
                     >
                       <Send className="h-4 w-4" />
                     </Button>
