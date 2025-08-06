@@ -57,7 +57,7 @@ export default function Navigation() {
                 className={`p-2 rounded-2xl transition-colors ${
                   isActive 
                     ? "bg-primary text-primary-foreground" 
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    : "text-foreground/70 bg-background/50 hover:text-foreground hover:bg-accent/50"
                 }`}
               >
                 <Icon className="h-5 w-5" />
