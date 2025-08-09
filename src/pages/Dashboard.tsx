@@ -3,11 +3,16 @@ import { useState, useEffect } from "react";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Heart, Sun, Cloud, CloudRain, Music, Smile, Meh, Frown } from "lucide-react";
+import { Slider } from "@/components/ui/slider";
+import { Label } from "@/components/ui/label";
+import { Heart, Sun, Cloud, CloudRain, Music, Smile, Meh, Frown, Star } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { useToast } from "@/hooks/use-toast";
 import MoodHistory from "@/components/MoodHistory";
 import MoodCalculation from "@/components/MoodCalculation";
 import AIChatBubble from "@/components/AIChatBubble";
+import FeedbackSection from "@/components/FeedbackSection";
+import { Storage } from "@/lib/storage";
 
 const weatherMoods = [
   { icon: Sun, labelKey: "dashboard.weather.sunny", value: "sunny" },
@@ -23,36 +28,84 @@ const emotionMoods = [
 
 export default function Dashboard() {
   const { t } = useLanguage();
+  const { toast } = useToast();
   const [dailyMessage, setDailyMessage] = useState("");
   const [selectedWeather, setSelectedWeather] = useState("");
   const [selectedEmotion, setSelectedEmotion] = useState("");
+  const [directRating, setDirectRating] = useState<number[]>([5]);
   const [currentMusic, setCurrentMusic] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
-  // Load saved data
-  useEffect(() => {
-    const today = new Date().toDateString();
-    const savedData = localStorage.getItem(`mood-${today}`);
-    if (savedData) {
-      const data = JSON.parse(savedData);
-      setDailyMessage(data.message || "");
-      setSelectedWeather(data.weather || "");
-      setSelectedEmotion(data.emotion || "");
-      setCurrentMusic(data.music || "");
-    }
-  }, []);
+  const today = new Date().toISOString().split('T')[0];
 
-  // Save data automatically
+  // Load saved data and migrate from localStorage if needed
   useEffect(() => {
-    const today = new Date().toDateString();
-    const data = {
-      message: dailyMessage,
-      weather: selectedWeather,
-      emotion: selectedEmotion,
-      music: currentMusic,
-      timestamp: new Date().toISOString(),
+    const loadData = async () => {
+      // Run migration first
+      await Storage.migrateFromLocalStorage();
+      
+      // Load today's mood data
+      const moodData = await Storage.getMoodByDate(today);
+      if (moodData) {
+        setSelectedWeather(moodData.weather || "");
+        setSelectedEmotion(moodData.emotion || "");
+        setDirectRating([moodData.direct_rating || 5]);
+        setDailyMessage(moodData.notes || "");
+      }
     };
-    localStorage.setItem(`mood-${today}`, JSON.stringify(data));
-  }, [dailyMessage, selectedWeather, selectedEmotion, currentMusic]);
+    
+    loadData();
+  }, [today]);
+
+  const saveMoodData = async () => {
+    if (!selectedWeather || !selectedEmotion) {
+      toast({
+        title: "Erreur",
+        description: "Veuillez sélectionner une météo et une émotion",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    
+    try {
+      const existingMood = await Storage.getMoodByDate(today);
+      
+      if (existingMood) {
+        await Storage.update('moods', existingMood.id, {
+          weather: selectedWeather,
+          emotion: selectedEmotion,
+          direct_rating: directRating[0],
+          notes: dailyMessage,
+        });
+      } else {
+        await Storage.create('moods', {
+          date: today,
+          weather: selectedWeather,
+          emotion: selectedEmotion,
+          direct_rating: directRating[0],
+          notes: dailyMessage,
+        });
+      }
+
+      // Cleanup old mood data (keep only 7 days)
+      await Storage.cleanupOldMoods();
+      
+      toast({
+        title: "Succès",
+        description: "Votre humeur a été enregistrée",
+      });
+    } catch (error) {
+      toast({
+        title: "Erreur",
+        description: "Erreur lors de la sauvegarde",
+        variant: "destructive",
+      });
+    }
+    
+    setIsLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-background pb-20 p-6">
@@ -110,44 +163,86 @@ export default function Dashboard() {
           transition={{ delay: 0.4 }}
           className="space-y-6"
         >
-          {/* Weather Mood */}
           <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <h3 className="text-lg font-medium text-foreground mb-4">
-              {t('dashboard.weather.title')}
+            <h3 className="text-lg font-medium text-foreground mb-6">
+              Évaluation de votre humeur
             </h3>
-            <div className="flex gap-3">
-              {weatherMoods.map((mood) => (
-                <Button
-                  key={mood.value}
-                  variant={selectedWeather === mood.value ? "default" : "outline"}
-                  onClick={() => setSelectedWeather(mood.value)}
-                  className="flex-1 group flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
-                >
-                  <mood.icon className="w-6 h-6" />
-                  <span className="text-sm">{t(mood.labelKey)}</span>
-                </Button>
-              ))}
+            
+            {/* Direct Rating */}
+            <div className="space-y-4 mb-6">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium text-foreground">
+                  Évaluation directe (1-10)
+                </Label>
+                <div className="flex items-center gap-2">
+                  <Star className="h-4 w-4 text-yellow-500" />
+                  <span className="text-lg font-semibold text-primary">
+                    {directRating[0]}/10
+                  </span>
+                </div>
+              </div>
+              <Slider
+                value={directRating}
+                onValueChange={setDirectRating}
+                max={10}
+                min={1}
+                step={1}
+                className="w-full"
+              />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>Très mauvais</span>
+                <span>Excellent</span>
+              </div>
             </div>
-          </Card>
 
-          {/* Emotion Mood */}
-          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <h3 className="text-lg font-medium text-foreground mb-4">
-              {t('dashboard.emotion.title')}
-            </h3>
-            <div className="flex gap-3">
-              {emotionMoods.map((mood) => (
-                <Button
-                  key={mood.value}
-                  variant={selectedEmotion === mood.value ? "default" : "outline"}
-                  onClick={() => setSelectedEmotion(mood.value)}
-                  className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
-                >
-                  <mood.icon className={`w-6 h-6 ${selectedEmotion === mood.value ? "text-white" : mood.color}`} />
-                  <span className="text-sm">{t(mood.labelKey)}</span>
-                </Button>
-              ))}
+            {/* Weather Mood */}
+            <div className="space-y-4">
+              <h4 className="text-sm font-medium text-foreground">
+                {t('dashboard.weather.title')}
+              </h4>
+              <div className="flex gap-3">
+                {weatherMoods.map((mood) => (
+                  <Button
+                    key={mood.value}
+                    variant={selectedWeather === mood.value ? "default" : "outline"}
+                    onClick={() => setSelectedWeather(mood.value)}
+                    className="flex-1 group flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
+                  >
+                    <mood.icon className="w-6 h-6" />
+                    <span className="text-sm">{t(mood.labelKey)}</span>
+                  </Button>
+                ))}
+              </div>
             </div>
+
+            {/* Emotion Mood */}
+            <div className="space-y-4 mt-6">
+              <h4 className="text-sm font-medium text-foreground">
+                {t('dashboard.emotion.title')}
+              </h4>
+              <div className="flex gap-3">
+                {emotionMoods.map((mood) => (
+                  <Button
+                    key={mood.value}
+                    variant={selectedEmotion === mood.value ? "default" : "outline"}
+                    onClick={() => setSelectedEmotion(mood.value)}
+                    className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
+                  >
+                    <mood.icon className={`w-6 h-6 ${selectedEmotion === mood.value ? "text-white" : mood.color}`} />
+                    <span className="text-sm">{t(mood.labelKey)}</span>
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            {/* Save Button */}
+            <Button
+              onClick={saveMoodData}
+              disabled={isLoading || !selectedWeather || !selectedEmotion}
+              className="w-full mt-6"
+            >
+              {isLoading ? "Enregistrement..." : "Enregistrer mon humeur"}
+            </Button>
           </Card>
 
           {/* Music Mood */}
@@ -214,6 +309,16 @@ export default function Dashboard() {
           className="mt-8"
         >
           <MoodCalculation />
+        </motion.div>
+
+        {/* Feedback Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.2 }}
+          className="mt-8"
+        >
+          <FeedbackSection />
         </motion.div>
       </motion.div>
       <AIChatBubble />
