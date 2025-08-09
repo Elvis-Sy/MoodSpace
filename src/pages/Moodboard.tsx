@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ImageIcon, Upload, X, Edit3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { Storage } from "@/lib/storage";
 
 interface MoodboardItem {
   id: string;
@@ -29,33 +30,39 @@ export default function Moodboard() {
   const [editingCaption, setEditingCaption] = useState<string | null>(null);
   const [tempCaption, setTempCaption] = useState("");
 
-  // Load items from localStorage
+  // Load items from Storage
   useEffect(() => {
-    const savedItems = localStorage.getItem('moodspace-moodboard');
-    if (savedItems) {
-      setItems(JSON.parse(savedItems));
-    }
+    const loadItems = async () => {
+      const savedItems = await Storage.getAll('moodboard_items');
+      setItems(savedItems.map(item => ({
+        id: item.id,
+        src: item.src,
+        caption: item.caption,
+        createdAt: item.created_at,
+      })));
+    };
+    
+    loadItems();
   }, []);
 
-  // Save items to localStorage
-  useEffect(() => {
-    localStorage.setItem('moodspace-moodboard', JSON.stringify(items));
-  }, [items]);
-
-  const onDrop = (acceptedFiles: File[]) => {
-    acceptedFiles.forEach((file) => {
+  const onDrop = async (acceptedFiles: File[]) => {
+    for (const file of acceptedFiles) {
       const reader = new FileReader();
-      reader.onload = () => {
-        const newItem: MoodboardItem = {
-          id: Date.now().toString() + Math.random(),
+      reader.onload = async () => {
+        const newItem = await Storage.create('moodboard_items', {
           src: reader.result as string,
           caption: "",
-          createdAt: new Date().toISOString(),
-        };
-        setItems(prev => [...prev, newItem]);
+        });
+        
+        setItems(prev => [...prev, {
+          id: newItem.id,
+          src: newItem.src,
+          caption: newItem.caption,
+          createdAt: newItem.created_at,
+        }]);
       };
       reader.readAsDataURL(file);
-    });
+    }
   };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -66,22 +73,28 @@ export default function Moodboard() {
     multiple: true
   });
 
-  const addPlaceholderImage = () => {
+  const addPlaceholderImage = async () => {
     const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
-    const newItem: MoodboardItem = {
-      id: Date.now().toString() + Math.random(),
+    const newItem = await Storage.create('moodboard_items', {
       src: randomImage,
       caption: "",
-      createdAt: new Date().toISOString(),
-    };
-    setItems(prev => [...prev, newItem]);
+    });
+    
+    setItems(prev => [...prev, {
+      id: newItem.id,
+      src: newItem.src,
+      caption: newItem.caption,
+      createdAt: newItem.created_at,
+    }]);
   };
 
-  const deleteItem = (id: string) => {
+  const deleteItem = async (id: string) => {
+    await Storage.delete('moodboard_items', id);
     setItems(items.filter(item => item.id !== id));
   };
 
-  const updateCaption = (id: string, caption: string) => {
+  const updateCaption = async (id: string, caption: string) => {
+    await Storage.update('moodboard_items', id, { caption });
     setItems(items.map(item => 
       item.id === id ? { ...item, caption } : item
     ));
