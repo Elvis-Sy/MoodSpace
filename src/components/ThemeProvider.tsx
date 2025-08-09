@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { idbStorage } from "@/lib/idbStorage";
+import { Storage } from "@/lib/storage"; // Ta classe Storage
 import { loadStoredTheme } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -31,24 +31,30 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(defaultTheme);
-  
   const [isSystemDarkMode, setIsSystemDarkMode] = useState<boolean>(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches
   );
 
   useEffect(() => {
-    loadStoredTheme(defaultTheme).then(setTheme);
+    // Charge le thème depuis Storage
+    Storage.getValue<Theme>("theme")
+      .then((storedTheme) => {
+        if (storedTheme) {
+          setTheme(storedTheme);
+        } else {
+          setTheme(defaultTheme);
+        }
+      })
+      .catch(console.error);
   }, [defaultTheme]);
 
+  // Calcul du thème effectif
+  const effectiveTheme: "light" | "dark" =
+    theme === "system" ? (isSystemDarkMode ? "dark" : "light") : theme;
 
-  // Calculate effective theme
-  const effectiveTheme: "light" | "dark" = theme === "system" 
-    ? (isSystemDarkMode ? "dark" : "light") 
-    : theme;
-
+  // Écoute les changements du mode sombre système
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    
     const handleChange = (e: MediaQueryListEvent) => {
       setIsSystemDarkMode(e.matches);
     };
@@ -57,33 +63,35 @@ export function ThemeProvider({
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
+  // Applique le thème au DOM
   useEffect(() => {
     const root = window.document.documentElement;
 
     root.classList.remove("light", "dark");
     root.classList.add(effectiveTheme);
 
-    idbStorage.setTheme(theme).catch(console.error);
+    Storage.setValue("theme", theme).catch(console.error);
   }, [theme, effectiveTheme]);
 
+  // Charge et applique le thème personnalisé si présent
   useEffect(() => {
-    idbStorage.getCustomTheme().then((customTheme) => {
-      if (customTheme) {
-        applyCustomThemeColors(customTheme, effectiveTheme);
-      }
-    }).catch(console.error);
+    Storage.getValue<any>("customTheme")
+      .then((customTheme) => {
+        if (customTheme) {
+          applyCustomThemeColors(customTheme, effectiveTheme);
+        }
+      })
+      .catch(console.error);
   }, [effectiveTheme]);
 
   const applyCustomThemeColors = (customTheme: any, mode: "light" | "dark") => {
     const root = document.documentElement;
-    
+
     if (customTheme.colors) {
-      // Apply base colors
       Object.entries(customTheme.colors).forEach(([key, value]) => {
         root.style.setProperty(`--${key}`, value as string);
       });
 
-      // Apply dark variants if available and in dark mode
       if (mode === "dark" && customTheme.darkColors) {
         Object.entries(customTheme.darkColors).forEach(([key, value]) => {
           root.style.setProperty(`--${key}`, value as string);
@@ -97,7 +105,7 @@ export function ThemeProvider({
     effectiveTheme,
     isSystemDarkMode,
     setTheme: (newTheme: Theme) => {
-      idbStorage.setTheme(newTheme).catch(console.error);
+      Storage.setValue("theme", newTheme).catch(console.error);
       setTheme(newTheme);
     },
   };

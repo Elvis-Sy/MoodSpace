@@ -123,7 +123,7 @@ export default function AIChatBubble() {
               exit={{ scale: 0.8, opacity: 0, x: 100, y: 50 }}
               transition={{ type: "spring", damping: 25, stiffness: 300 }}
             >
-              <Card className="w-80 bg-transparent backdrop-blur-3xl h-96 shadow-2xl flex flex-col rounded-lg overflow-hidden">
+              <Card className="w-80 backdrop-blur-3xl h-96 shadow-2xl flex flex-col rounded-lg overflow-hidden">
                 {/* Header */}
                 <div className="flex items-center justify-between p-4 border-b border-border/50 bg-card/80">
                   <div className="flex items-center gap-2">
