@@ -91,6 +91,24 @@ export type TableData<T extends TableName> = DatabaseTables[T];
 
 // Storage utilities
 export class Storage {
+  static async getValue<T>(key: string): Promise<T | null> {
+    try {
+      const value = await get<T>(key);
+      return value ?? null;
+    } catch (error) {
+      console.error(`Erreur lors de la récupération de "${key}":`, error);
+      return null;
+    }
+  }
+
+  static async setValue<T>(key: string, value: T): Promise<void> {
+    try {
+      await set(key, value);
+    } catch (error) {
+      console.error(`Erreur lors de l'enregistrement de "${key}":`, error);
+    }
+  }
+
   // Generic CRUD operations
   static async create<T extends TableName>(
     table: T, 
@@ -180,6 +198,34 @@ export class Storage {
     return cards
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
       .slice(0, limit);
+  }
+
+  static async getPomodoroSessionForToday(): Promise<TableData<'pomodoro_sessions'> | null> {
+    const today = new Date().toISOString().split('T')[0]; // format YYYY-MM-DD
+    const sessions = await this.getAll('pomodoro_sessions');
+    return sessions.find(session => session.date === today) || null;
+  }
+
+  static async savePomodoroSessionForToday(
+    completedSessions: number, 
+    totalFocusTime: number = 0
+  ) {
+    const today = new Date().toISOString().split('T')[0];
+    const existingSession = await this.getPomodoroSessionForToday();
+
+    if (existingSession) {
+      return await this.update('pomodoro_sessions', existingSession.id, {
+        completed_sessions: completedSessions,
+        total_focus_time: totalFocusTime,
+      });
+    } else {
+      return await this.create('pomodoro_sessions', {
+        id: today,
+        date: today,
+        completed_sessions: completedSessions,
+        total_focus_time: totalFocusTime,
+      });
+    }
   }
 
   // Cleanup methods to maintain data limits

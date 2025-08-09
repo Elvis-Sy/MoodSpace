@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Storage } from '@/lib/storage'; // ta classe Storage
 
 type Language = 'fr' | 'en';
 
@@ -7,6 +8,8 @@ interface LanguageContextType {
   setLanguage: (lang: Language) => void;
   t: (key: string) => string;
 }
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 const translations = {
   fr: {
@@ -179,21 +182,40 @@ const translations = {
   },
 };
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
-
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('moodspace-language');
-    return (saved as Language) || 'fr';
-  });
+  const [language, setLanguage] = useState<Language>('fr');
+  const [isLoaded, setIsLoaded] = useState(false);
 
+  // Charger la langue depuis Storage au démarrage
   useEffect(() => {
-    localStorage.setItem('moodspace-language', language);
-  }, [language]);
+    async function loadLanguage() {
+      try {
+        const savedLang = await Storage.getValue<Language>('language');
+        if (savedLang && (savedLang === 'fr' || savedLang === 'en')) {
+          setLanguage(savedLang);
+        }
+      } catch (error) {
+        console.error('Erreur chargement langue:', error);
+      } finally {
+        setIsLoaded(true);
+      }
+    }
+    loadLanguage();
+  }, []);
+
+  // Sauvegarder la langue dans Storage quand elle change
+  useEffect(() => {
+    if (isLoaded) {
+      Storage.setValue('language', language).catch(console.error);
+    }
+  }, [language, isLoaded]);
 
   const t = (key: string): string => {
     return translations[language][key] || key;
   };
+
+  // Ne pas rendre les enfants tant que la langue est en cours de chargement
+  if (!isLoaded) return null;
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

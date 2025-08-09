@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Storage } from '@/lib/storage'; // importe ta classe Storage
 
 type AnimationType = 'none' | 'bubbles' | 'snow' | 'particles' | 'fireflies';
 
@@ -23,23 +24,26 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
   const [animationType, setAnimationType] = useState<AnimationType>('bubbles');
   const [isAnimationEnabled, setIsAnimationEnabled] = useState(true);
 
-  // Load preferences from localStorage
+  // Charger les préférences depuis Storage (IndexedDB)
   useEffect(() => {
-    const savedType = localStorage.getItem('animation-type') as AnimationType;
-    const savedEnabled = localStorage.getItem('animation-enabled');
-    
-    if (savedType) {
-      setAnimationType(savedType);
+    async function loadPreferences() {
+      try {
+        const savedType = await Storage.getValue<AnimationType>('animationType');
+        const savedEnabled = await Storage.getValue<string>('animationEnabled');
+
+        if (savedType) setAnimationType(savedType);
+        if (savedEnabled !== undefined) setIsAnimationEnabled(savedEnabled === 'true');
+      } catch (error) {
+        console.error('Erreur chargement animation preferences:', error);
+      }
     }
-    if (savedEnabled !== null) {
-      setIsAnimationEnabled(savedEnabled === 'true');
-    }
+    loadPreferences();
   }, []);
 
-  // Save preferences to localStorage
+  // Sauvegarder les préférences dans Storage (IndexedDB)
   useEffect(() => {
-    localStorage.setItem('animation-type', animationType);
-    localStorage.setItem('animation-enabled', isAnimationEnabled.toString());
+    Storage.setValue('animationType', animationType).catch(console.error);
+    Storage.setValue('animationEnabled', isAnimationEnabled.toString()).catch(console.error);
   }, [animationType, isAnimationEnabled]);
 
   return (
@@ -47,7 +51,7 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
       animationType,
       setAnimationType,
       isAnimationEnabled,
-      setIsAnimationEnabled
+      setIsAnimationEnabled,
     }}>
       {children}
     </AnimationContext.Provider>
