@@ -130,7 +130,7 @@ const FirefliesAnimation = () => {
   const fireflies = useMemo(() => 
     Array.from({ length: 20 }, (_, i) => ({
       id: i,
-      size: Math.random() * 3 + 5,
+      size: Math.random() * 10 + 5,
       delay: Math.random() * 5,
       left: Math.random() * 100,
       top: Math.random() * 100,

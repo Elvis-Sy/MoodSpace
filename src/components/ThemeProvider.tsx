@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { idbStorage } from "@/lib/idbStorage";
+import { loadStoredTheme } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
-  storageKey?: string;
 };
 
 type ThemeProviderState = {
@@ -27,19 +28,21 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "moodspace-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
   
   const [isSystemDarkMode, setIsSystemDarkMode] = useState<boolean>(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches
   );
 
+  useEffect(() => {
+    loadStoredTheme(defaultTheme).then(setTheme);
+  }, [defaultTheme]);
+
+
   // Calculate effective theme
-  const effectiveTheme = theme === "system" 
+  const effectiveTheme: "light" | "dark" = theme === "system" 
     ? (isSystemDarkMode ? "dark" : "light") 
     : theme;
 
@@ -60,20 +63,15 @@ export function ThemeProvider({
     root.classList.remove("light", "dark");
     root.classList.add(effectiveTheme);
 
-    localStorage.setItem(storageKey, theme);
-  }, [theme, effectiveTheme, storageKey]);
+    idbStorage.setTheme(theme).catch(console.error);
+  }, [theme, effectiveTheme]);
 
-  // Load custom theme from localStorage on mount
   useEffect(() => {
-    const customTheme = localStorage.getItem('custom-theme');
-    if (customTheme) {
-      try {
-        const parsedTheme = JSON.parse(customTheme);
-        applyCustomThemeColors(parsedTheme, effectiveTheme);
-      } catch (error) {
-        console.error('Error loading custom theme:', error);
+    idbStorage.getCustomTheme().then((customTheme) => {
+      if (customTheme) {
+        applyCustomThemeColors(customTheme, effectiveTheme);
       }
-    }
+    }).catch(console.error);
   }, [effectiveTheme]);
 
   const applyCustomThemeColors = (customTheme: any, mode: "light" | "dark") => {
@@ -99,7 +97,7 @@ export function ThemeProvider({
     effectiveTheme,
     isSystemDarkMode,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme);
+      idbStorage.setTheme(newTheme).catch(console.error);
       setTheme(newTheme);
     },
   };
