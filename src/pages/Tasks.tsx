@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Check, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { Storage } from "@/lib/storage";
 
 interface Task {
   id: string;
@@ -18,41 +19,59 @@ export default function Tasks() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTask, setNewTask] = useState("");
 
-  // Load tasks from localStorage
+  // Load tasks from Storage
   useEffect(() => {
-    const today = new Date().toDateString();
-    const savedTasks = localStorage.getItem(`tasks-${today}`);
-    if (savedTasks) {
-      setTasks(JSON.parse(savedTasks));
-    }
+    const loadTasks = async () => {
+      const today = new Date().toISOString().split('T')[0];
+      const todayTasks = await Storage.getTasksByDate(today);
+      setTasks(todayTasks.map(task => ({
+        id: task.id,
+        text: task.text,
+        completed: task.completed,
+        createdAt: task.created_at,
+      })));
+    };
+    
+    loadTasks();
   }, []);
 
-  // Save tasks to localStorage
-  useEffect(() => {
-    const today = new Date().toDateString();
-    localStorage.setItem(`tasks-${today}`, JSON.stringify(tasks));
-  }, [tasks]);
-
-  const addTask = () => {
-    if (newTask.trim() && tasks.length < 3) {
+  const addTask = async () => {
+    if (newTask.trim() && tasks.length < 5) { // Increased limit to 5
+      const today = new Date().toISOString().split('T')[0];
       const task: Task = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         text: newTask.trim(),
         completed: false,
         createdAt: new Date().toISOString(),
       };
+      
+      await Storage.create('tasks', {
+        date: today,
+        text: task.text,
+        completed: task.completed,
+        order: tasks.length,
+      });
+      
       setTasks([...tasks, task]);
       setNewTask("");
     }
   };
 
-  const toggleTask = (id: string) => {
-    setTasks(tasks.map(task => 
-      task.id === id ? { ...task, completed: !task.completed } : task
-    ));
+  const toggleTask = async (id: string) => {
+    const taskToUpdate = tasks.find(task => task.id === id);
+    if (taskToUpdate) {
+      await Storage.update('tasks', id, {
+        completed: !taskToUpdate.completed,
+      });
+      
+      setTasks(tasks.map(task =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      ));
+    }
   };
 
-  const deleteTask = (id: string) => {
+  const deleteTask = async (id: string) => {
+    await Storage.delete('tasks', id);
     setTasks(tasks.filter(task => task.id !== id));
   };
 
@@ -85,7 +104,7 @@ export default function Tasks() {
         </motion.div>
 
         {/* Add New Task */}
-        {tasks.length < 3 && (
+        {tasks.length < 5 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -109,7 +128,7 @@ export default function Tasks() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                {3 - tasks.length} tâche{3 - tasks.length > 1 ? 's' : ''} restante{3 - tasks.length > 1 ? 's' : ''}
+                {5 - tasks.length} tâche{5 - tasks.length > 1 ? 's' : ''} restante{5 - tasks.length > 1 ? 's' : ''}
               </p>
             </Card>
           </motion.div>
