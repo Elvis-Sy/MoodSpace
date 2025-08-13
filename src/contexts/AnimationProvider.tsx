@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Storage } from '@/lib/storage'; // importe ta classe Storage
+import { Storage } from '@/lib/storage';
 
 type AnimationType = 'none' | 'bubbles' | 'snow' | 'particles' | 'fireflies';
 
@@ -44,6 +44,11 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     Storage.setValue('animationType', animationType).catch(console.error);
     Storage.setValue('animationEnabled', isAnimationEnabled.toString()).catch(console.error);
+    
+    Storage.updateUserSettings({
+      animation_type: animationType,
+      animation_enabled: isAnimationEnabled,
+    }).catch(console.error);
   }, [animationType, isAnimationEnabled]);
 
   return (

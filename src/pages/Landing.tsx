@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, Heart, Palette } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { Storage } from "@/lib/storage";
 
 const features = [
   {

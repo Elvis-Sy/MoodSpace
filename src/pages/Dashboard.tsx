@@ -40,10 +40,7 @@ export default function Dashboard() {
 
   // Load saved data and migrate from localStorage if needed
   useEffect(() => {
-    const loadData = async () => {
-      // Run migration first
-      await Storage.migrateFromLocalStorage();
-      
+    const loadData = async () => {     
       // Load today's mood data
       const moodData = await Storage.getMoodByDate(today);
       if (moodData) {
@@ -51,6 +48,7 @@ export default function Dashboard() {
         setSelectedEmotion(moodData.emotion || "");
         setDirectRating([moodData.direct_rating || 5]);
         setDailyMessage(moodData.notes || "");
+        setCurrentMusic(moodData.music || "");
       }
     };
     
@@ -78,6 +76,7 @@ export default function Dashboard() {
           emotion: selectedEmotion,
           direct_rating: directRating[0],
           notes: dailyMessage,
+          music: currentMusic,
         });
       } else {
         await Storage.create('moods', {
@@ -86,6 +85,7 @@ export default function Dashboard() {
           emotion: selectedEmotion,
           direct_rating: directRating[0],
           notes: dailyMessage,
+          music: currentMusic,
         });
       }
 
@@ -281,7 +281,7 @@ export default function Dashboard() {
                   <p>💭 {t('dashboard.emotion.title')} : {t(emotionMoods.find(m => m.value === selectedEmotion)?.labelKey || '')}</p>
                 )}
                 {currentMusic && (
-                  <p>🎵 {t('dashboard.music.title')} {t('dashboard.music.placeholder').toLowerCase()}</p>
+                  <p>🎵 {t('dashboard.music.title')} - {t('dashboard.music.placeholder').toLowerCase()}</p>
                 )}
                 {dailyMessage && (
                   <p>💝 Message personnel enregistré</p>

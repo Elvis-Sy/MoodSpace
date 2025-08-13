@@ -242,6 +242,7 @@ export default function ThemeCustomizer() {
     root.style.setProperty('--card', colorsToApply.card);
 
     try {
+      await Storage.setValue("customTheme", customTheme.id).catch(console.error);
       await Storage.updateUserSettings({ custom_theme: customTheme });
       setSelectedCustomTheme(customTheme.id);
       toast({
@@ -273,6 +274,7 @@ export default function ThemeCustomizer() {
     }
 
     try {
+      await Storage.setValue("customTheme", undefined).catch(console.error);
       await Storage.updateUserSettings({ custom_theme: undefined });
       setSelectedCustomTheme(null);
       toast({
