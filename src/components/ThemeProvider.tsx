@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Storage } from "@/lib/storage"; // Ta classe Storage
+import { Storage } from "@/lib/storage";
 import { loadStoredTheme } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
@@ -71,6 +71,7 @@ export function ThemeProvider({
     root.classList.add(effectiveTheme);
 
     Storage.setValue("theme", theme).catch(console.error);
+    Storage.updateUserSettings({ theme }).catch(console.error);
   }, [theme, effectiveTheme]);
 
   // Charge et applique le thème personnalisé si présent
