@@ -229,6 +229,38 @@ export class Storage {
     }
   }
 
+  static getMoodDataForLast7Days = async (): Promise<any> => {
+    // 1. Récupérer toutes les humeurs depuis le stockage
+    const allMoods = await Storage.getAll('moods');
+
+    // 2. Créer une Map pour un accès rapide aux notes par date
+    const moodsByDate = new Map<string, number>();
+    allMoods.forEach(mood => {
+      moodsByDate.set(mood.date, mood.direct_rating || 0);
+    });
+
+    // 3. Générer les dates et noms de jours pour la semaine écoulée
+    const moodData: any[] = [];
+    const today = new Date();
+    
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      
+      const formattedDate = date.toISOString().split('T')[0];
+      const dayName = date.toLocaleDateString('fr-FR', { weekday: 'short' });
+      
+      const moodNote = moodsByDate.get(formattedDate);
+
+      moodData.push({
+        day: dayName,
+        mood: moodNote !== undefined ? moodNote : 0,
+      });
+    }
+    
+    return moodData;
+  };
+
   // Cleanup methods to maintain data limits
   static async cleanupOldMoods(): Promise<void> {
     const moods = await this.getAll('moods');
