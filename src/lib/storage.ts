@@ -50,8 +50,12 @@ export interface DatabaseTables {
   // Aesthetic cards (keep only 2 most recent)
   aesthetic_cards: {
     id: string;
-    template: string;
-    content: any;
+    title: string;
+    subtitle: string;
+    message: string;
+    backgroundColor: string;
+    textColor: string;
+    shape: string;
     created_at: string;
     updated_at: string;
   };
@@ -123,7 +127,7 @@ export class Storage {
       updated_at: now,
     } as TableData<T>;
 
-    const existingData = await this.getAll(table);
+    const existingData = await this.getAll(table) || [];
     existingData.push(record);
     await set(table, existingData);
     return record;
@@ -302,7 +306,7 @@ export class Storage {
   }
 
   // Migration helper from localStorage
-  // static async migrateFromLocalStorage(): Promise<void> {
+  // static async saveCardAesthetic(): Promise<void> {
   //   try {
   //     // Check if migration already done
   //     const existing = await this.getUserSettings();
@@ -381,4 +385,9 @@ export class Storage {
   static async clearAll(): Promise<void> {
     await clear();
   }
+
+  // Clear specific table
+  static async clear<T extends TableName>(table: T): Promise<void> {
+  await set(table, []); // Écrase tout avec un tableau vide
+}
 }
