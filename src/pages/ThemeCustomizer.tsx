@@ -17,6 +17,7 @@ import {
   Wand2
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Storage } from "@/lib/storage"; 
 
 interface CustomTheme {
   id: string;
@@ -226,39 +227,38 @@ export default function ThemeCustomizer() {
     }
   ];
 
-  const applyCustomTheme = (customTheme: CustomTheme) => {
+  const applyCustomTheme = async (customTheme: CustomTheme) => {
     const root = document.documentElement;
     
-    // Choose colors based on current effective theme
-    const colorsToApply = effectiveTheme === "dark" && customTheme.darkColors 
-      ? customTheme.darkColors 
-      : customTheme.colors;
-    
-    // Apply custom colors
+    const colorsToApply =
+      effectiveTheme === "dark" && customTheme.darkColors
+        ? customTheme.darkColors
+        : customTheme.colors;
+
     root.style.setProperty('--primary', colorsToApply.primary);
     root.style.setProperty('--secondary', colorsToApply.secondary);
     root.style.setProperty('--accent', colorsToApply.accent);
     root.style.setProperty('--background', colorsToApply.background);
     root.style.setProperty('--card', colorsToApply.card);
-    
-    // Store in localStorage
-    localStorage.setItem('custom-theme', JSON.stringify(customTheme));
-    setSelectedCustomTheme(customTheme.id);
-    
-    toast({
-      title: `Thème ${customTheme.name} activé !`,
-      description: `${customTheme.description} (Mode ${effectiveTheme === "dark" ? "sombre" : "clair"})`,
-    });
+
+    try {
+      await Storage.setValue("customTheme", customTheme.id).catch(console.error);
+      await Storage.updateUserSettings({ custom_theme: customTheme });
+      setSelectedCustomTheme(customTheme.id);
+      toast({
+        title: `Thème ${customTheme.name} activé !`,
+        description: `${customTheme.description} (Mode ${effectiveTheme === "dark" ? "sombre" : "clair"})`,
+      });
+    } catch (error) {
+      console.error("Erreur lors de la sauvegarde du thème personnalisé", error);
+    }
   };
 
-  const resetToDefault = () => {
-    localStorage.removeItem('custom-theme');
-    setSelectedCustomTheme(null);
-    
-    // Reset to default theme
+  const resetToDefault = async () => {
     const root = document.documentElement;
     const isLight = effectiveTheme === 'light';
-    
+
+    // Reset CSS variables
     if (isLight) {
       root.style.setProperty('--primary', '250 40% 60%');
       root.style.setProperty('--secondary', '30 20% 92%');
@@ -272,12 +272,20 @@ export default function ThemeCustomizer() {
       root.style.setProperty('--background', '240 8% 8%');
       root.style.setProperty('--card', '240 8% 10%');
     }
-    
-    toast({
-      title: "Thème par défaut restauré",
-      description: "Retour aux couleurs originales de MoodSpace",
-    });
+
+    try {
+      await Storage.setValue("customTheme", undefined).catch(console.error);
+      await Storage.updateUserSettings({ custom_theme: undefined });
+      setSelectedCustomTheme(null);
+      toast({
+        title: "Thème par défaut restauré",
+        description: "Retour aux couleurs originales de MoodSpace",
+      });
+    } catch (error) {
+      console.error("Erreur lors de la réinitialisation du thème", error);
+    }
   };
+
 
   return (
     <div className="min-h-screen bg-background pb-20 p-6">

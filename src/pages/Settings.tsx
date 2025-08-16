@@ -19,6 +19,7 @@ import {
   Bug
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Storage } from "@/lib/storage";
 
 export default function Settings() {
   const { theme, effectiveTheme, setTheme } = useTheme();
@@ -26,29 +27,28 @@ export default function Settings() {
   const { animationType, setAnimationType, isAnimationEnabled, setIsAnimationEnabled } = useAnimation();
   const { toast } = useToast();
 
-  const exportData = () => {
-    const allData = {
-      moodboard: JSON.parse(localStorage.getItem('moodspace-moodboard') || '[]'),
+  const exportData = async () => {
+    const allData: any = {
+      moodboard: await Storage.getAll('moodboard_items'),
       tasks: {},
       moods: {},
-      settings: {
-        theme,
-        language,
-      },
+      settings: await Storage.getUserSettings(),
       exportDate: new Date().toISOString(),
     };
 
-    // Collect all task and mood data by date
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith('tasks-')) {
-        const date = key.replace('tasks-', '');
-        allData.tasks[date] = JSON.parse(localStorage.getItem(key) || '[]');
-      } else if (key?.startsWith('mood-')) {
-        const date = key.replace('mood-', '');
-        allData.moods[date] = JSON.parse(localStorage.getItem(key) || '{}');
-      }
-    }
+    // Récupérer toutes les dates de tasks
+    const tasks = await Storage.getAll('tasks');
+    // Regroupe les tasks par date
+    tasks.forEach(task => {
+      if (!allData.tasks[task.date]) allData.tasks[task.date] = [];
+      allData.tasks[task.date].push(task);
+    });
+
+    // Même chose pour moods
+    const moods = await Storage.getAll('moods');
+    moods.forEach(mood => {
+      allData.moods[mood.date] = mood;
+    });
 
     const dataStr = JSON.stringify(allData, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
@@ -68,30 +68,16 @@ export default function Settings() {
     });
   };
 
-  const clearAllData = () => {
+  const clearAllData = async () => {
     if (window.confirm(t('settings.clear.confirm'))) {
-      // Clear all MoodSpace data
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (
-          key.startsWith('moodspace-') ||
-          key.startsWith('tasks-') ||
-          key.startsWith('mood-')
-        )) {
-          keysToRemove.push(key);
-        }
-      }
-      
-      keysToRemove.forEach(key => localStorage.removeItem(key));
-      
+      await Storage.clearAll();
+
       toast({
         title: "Data cleared",
         description: "All your data has been deleted",
         variant: "destructive",
       });
-      
-      // Refresh the page to reset state
+
       window.location.reload();
     }
   };
