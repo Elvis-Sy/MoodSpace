@@ -72,6 +72,9 @@ export const translations = {
     'moodboard.empty.desc': 'Commencez par ajouter vos premières inspirations',
     'moodboard.offline.warning': 'Hors ligne.',
 
+    //Card Aesthetic
+    'cards.exported.last': 'Dernières cartes exportées',
+
     // Settings
     'settings.title': 'Paramètres',
     'settings.theme.title': 'Apparence',
@@ -156,6 +159,9 @@ export const translations = {
     'moodboard.empty.title': 'Your moodboard is empty',
     'moodboard.empty.desc': 'Start by adding your first inspirations',
     'moodboard.offline.warning': 'Offline.',
+
+    //Card Aesthetic
+    'cards.exported.last': 'Last exported cards',
 
     // Settings
     'settings.title': 'Settings',
