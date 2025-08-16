@@ -21,6 +21,18 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { Storage } from "@/lib/storage";
+
+type CardData = {
+  title: string;
+  subtitle: string;
+  message: string;
+  backgroundColor: string;
+  textColor: string;
+  shape: string;
+}
+
+type HistoricalCardData = CardData & { id: string };
 
 export default function AestheticCards() {
   const { t } = useLanguage();
@@ -28,14 +40,34 @@ export default function AestheticCards() {
   const { toast } = useToast();
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const [cardData, setCardData] = useState({
-    title: "Mon Mood du Jour",
+  const [cardData, setCardData] = useState<CardData>({
+    title: "Mon mood du jour",
     subtitle: "Créé avec MoodSpace",
-    quote: "La beauté commence au moment où vous décidez d'être vous-même.",
+    message: "La beauté commence au moment où vous décidez d'être vous-même.",
     backgroundColor: "from-pink-200 to-purple-300",
     textColor: "text-gray-800",
     shape: "heart"
   });
+
+  const [cardHistory, setCardHistory] = useState<HistoricalCardData[]>([]);
+
+  useEffect(() => {
+    const fetchActiveCard = async () => {
+      try {
+        const historyCard = await Storage.getRecentAestheticCards(2);
+        setCardHistory(historyCard);
+        const data = await Storage.getValue("cardAesthetic");
+        if (data) {
+          const typedData = data as CardData;
+          setCardData(typedData);
+        }
+      } catch (error) {
+        console.error("Failed to load active card:", error);
+      }
+    };
+    
+    fetchActiveCard();
+  }, []);
 
   const gradients = [
     { name: "Sunset", value: "from-orange-200 via-pink-200 to-purple-300" },
@@ -79,6 +111,12 @@ export default function AestheticCards() {
       link.href = canvas.toDataURL();
       link.click();
 
+      if(cardData){
+        await Storage.create("aesthetic_cards", cardData);
+        const updatedHistory = await Storage.getRecentAestheticCards(2);
+        setCardHistory(updatedHistory);
+      }
+
       toast({
         title: "Carte exportée !",
         description: "Votre carte a été sauvegardée en PNG",
@@ -114,6 +152,12 @@ export default function AestheticCards() {
       pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
       pdf.save(`aesthetic-card-${Date.now()}.pdf`);
 
+      if(cardData){
+        await Storage.create("aesthetic_cards", cardData);
+        const updatedHistory = await Storage.getRecentAestheticCards(2);
+        setCardHistory(updatedHistory);
+      }
+
       toast({
         title: "Carte exportée !",
         description: "Votre carte a été sauvegardée en PDF",
@@ -127,9 +171,65 @@ export default function AestheticCards() {
     }
   };
 
+  const handleCardChange = (key: string, value: any) => {
+    if (key === "title" || key === "subtitle" || key === "message") {
+      value = value.target.value;
+    }
+    const updatedCardData = { ...cardData, [key]: value };
+    setCardData(updatedCardData);
+
+    Storage.setValue("cardAesthetic", updatedCardData);
+  };
+
+  // Fonction pour charger une carte de l'historique
+  const loadFromHistory = (card: HistoricalCardData) => {
+    const { id, ...rest } = card;
+    setCardData(rest);
+  };
+
   const renderShape = () => {
     const ShapeIcon = shapes.find(s => s.value === cardData.shape)?.icon || Heart;
-    return <ShapeIcon className="w-8 h-8 opacity-20 absolute top-4 right-4" />;
+    return <ShapeIcon className={`w-8 h-8 opacity-20 ${cardData.textColor} absolute top-4 right-4`} />;
+  };
+
+  const renderMiniCard = (data: HistoricalCardData, index: number) => {
+    return (
+      <motion.div
+        variants={{
+          hidden: { opacity: 0, scale: 0.8 },
+          visible: { opacity: 1, scale: 1 },
+        }}
+        initial="hidden"
+        animate="visible"
+        transition={{
+          duration: 0.5,
+          delay: index * 0.2,
+        }}
+        key={data.id}
+        onClick={() => loadFromHistory(data)}
+        className="p-1 group rounded-2xl cursor-pointer transition-all duration-200 hover:ring-2 ring-primary/50"
+      >
+        <div
+          className={`w-52 p-8 h-60 group-active:opacity-60 bg-gradient-to-br ${data.backgroundColor} rounded-xl shadow-md relative overflow-hidden`}
+        >
+          <div className="flex flex-col h-full justify-center items-center text-center space-y-4">
+            <div className="space-y-1">
+              <h4 className={`text-base font-bold ${data.textColor} break-words`}>
+                {data.title || "Titre"}
+              </h4>
+              <p className={`text-xs opacity-70 ${data.textColor}`}>
+                {data.subtitle || "Sous-titre"}
+              </p>
+            </div>
+            <div className={`text-center ${data.textColor} opacity-90`}>
+              <p className="text-xs leading-relaxed italic">
+                "{data.message.substring(0, 40)}..."
+              </p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    );
   };
 
   return (
@@ -176,8 +276,8 @@ export default function AestheticCards() {
                   </label>
                   <Input
                     value={cardData.title}
-                    onChange={(e) => setCardData({...cardData, title: e.target.value})}
-                    placeholder="Mon Mood du Jour"
+                    onChange={(e) => handleCardChange("title", e)}
+                    placeholder="Mon mood du jour"
                     className="rounded-2xl"
                   />
                 </div>
@@ -188,7 +288,7 @@ export default function AestheticCards() {
                   </label>
                   <Input
                     value={cardData.subtitle}
-                    onChange={(e) => setCardData({...cardData, subtitle: e.target.value})}
+                    onChange={(e) => handleCardChange("subtitle", e)}
                     placeholder="Créé avec MoodSpace"
                     className="rounded-2xl"
                   />
@@ -199,8 +299,8 @@ export default function AestheticCards() {
                     Citation ou message
                   </label>
                   <Textarea
-                    value={cardData.quote}
-                    onChange={(e) => setCardData({...cardData, quote: e.target.value})}
+                    value={cardData.message}
+                    onChange={(e) => handleCardChange("message", e)}
                     placeholder="Votre message inspirant..."
                     className="rounded-2xl min-h-20"
                   />
@@ -220,17 +320,25 @@ export default function AestheticCards() {
                     Arrière-plan
                   </label>
                   <div className="grid grid-cols-2 gap-2">
-                    {gradients.map((gradient) => (
+                    {gradients.map((gradient) => {
+                      const isActive = cardData.backgroundColor === gradient.value;
+                      return (
                       <Button
                         key={gradient.name}
-                        variant={cardData.backgroundColor === gradient.value ? "default" : "outline"}
-                        onClick={() => setCardData({...cardData, backgroundColor: gradient.value})}
-                        className="h-12 rounded-2xl relative overflow-hidden"
+                        variant={isActive ? "default" : "outline"}
+                        onClick={() => handleCardChange("backgroundColor", gradient.value)}
+                        className={`h-12 bg-transparent ${isActive ? "hover:bg-transparent" : ""} rounded-2xl relative overflow-hidden`}
                       >
-                        <div className={`absolute inset-0 bg-gradient-to-r ${gradient.value} opacity-50`} />
-                        <span className="relative z-10 text-xs">{gradient.name}</span>
+                        <div className={`absolute inset-0 ${isActive ? "bg-gray-700 dark:bg-transparent" : `bg-gradient-to-r ${gradient.value} opacity-50`}`} />
+                        <span
+                          className={`relative z-10 ${
+                            isActive ? `bg-gradient-to-r ${gradient.value} bg-clip-text text-transparent text-lg font-bold` : "text-xs"
+                          }`}
+                        >
+                          {gradient.name}
+                        </span>
                       </Button>
-                    ))}
+                    )})}
                   </div>
                 </div>
 
@@ -243,7 +351,7 @@ export default function AestheticCards() {
                       <Button
                         key={color.name}
                         variant={cardData.textColor === color.value ? "default" : "outline"}
-                        onClick={() => setCardData({...cardData, textColor: color.value})}
+                        onClick={() => handleCardChange("textColor", color.value)}
                         className="rounded-2xl"
                       >
                         <span className="text-xs">{color.name}</span>
@@ -263,7 +371,7 @@ export default function AestheticCards() {
                         <Button
                           key={shape.value}
                           variant={cardData.shape === shape.value ? "default" : "outline"}
-                          onClick={() => setCardData({...cardData, shape: shape.value})}
+                          onClick={() => handleCardChange("shape", shape.value)}
                           className="rounded-2xl flex items-center gap-2"
                         >
                           <Icon className="w-4 h-4" />
@@ -327,7 +435,7 @@ export default function AestheticCards() {
                     
                     <div className={`text-center ${cardData.textColor} opacity-90`}>
                       <p className="text-sm leading-relaxed italic">
-                        "{cardData.quote || "La beauté commence au moment où vous décidez d'être vous-même."}"
+                        "{cardData.message || "La beauté commence au moment où vous décidez d'être vous-même."}"
                       </p>
                     </div>
 
@@ -338,6 +446,19 @@ export default function AestheticCards() {
                 </div>
               </div>
             </Card>
+            
+            <div className="flex flex-col items-center mt-8 space-y-4">
+              {cardHistory.length > 0 && (
+                <>
+                  <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400">
+                    {t('cards.exported.last')}
+                  </h3>
+                  <div className="flex space-x-4">
+                    {cardHistory.map((card, index) => renderMiniCard(card, index))}
+                  </div>
+                </>
+              )}
+            </div>
           </motion.div>
         </div>
       </motion.div>
