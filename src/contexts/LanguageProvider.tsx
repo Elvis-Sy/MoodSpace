@@ -70,6 +70,7 @@ export const translations = {
     'moodboard.caption.placeholder': 'Ajouter une légende...',
     'moodboard.empty.title': 'Votre moodboard est vide',
     'moodboard.empty.desc': 'Commencez par ajouter vos premières inspirations',
+    'moodboard.offline.warning': 'Hors ligne.',
 
     // Settings
     'settings.title': 'Paramètres',
@@ -154,6 +155,7 @@ export const translations = {
     'moodboard.caption.placeholder': 'Add a caption...',
     'moodboard.empty.title': 'Your moodboard is empty',
     'moodboard.empty.desc': 'Start by adding your first inspirations',
+    'moodboard.offline.warning': 'Offline.',
 
     // Settings
     'settings.title': 'Settings',
