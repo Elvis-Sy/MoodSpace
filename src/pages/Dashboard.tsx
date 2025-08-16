@@ -35,15 +35,14 @@ export default function Dashboard() {
   const [directRating, setDirectRating] = useState<number[]>([5]);
   const [currentMusic, setCurrentMusic] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [moodHistory, setMoodHistory] = useState([])
 
   const today = new Date().toISOString().split('T')[0];
 
-  // Load saved data and migrate from localStorage if needed
-  useEffect(() => {
-    const loadData = async () => {
-      // Run migration first
-      await Storage.migrateFromLocalStorage();
-      
+  const loadData = async () => {  
+      // Load mood history for the last 7 days
+      const historyData = await Storage.getMoodDataForLast7Days();
+      setMoodHistory(historyData);   
       // Load today's mood data
       const moodData = await Storage.getMoodByDate(today);
       if (moodData) {
@@ -51,9 +50,12 @@ export default function Dashboard() {
         setSelectedEmotion(moodData.emotion || "");
         setDirectRating([moodData.direct_rating || 5]);
         setDailyMessage(moodData.notes || "");
+        setCurrentMusic(moodData.music || "");
       }
-    };
-    
+  };
+
+  // Load saved data
+  useEffect(() => {
     loadData();
   }, [today]);
 
@@ -78,6 +80,7 @@ export default function Dashboard() {
           emotion: selectedEmotion,
           direct_rating: directRating[0],
           notes: dailyMessage,
+          music: currentMusic,
         });
       } else {
         await Storage.create('moods', {
@@ -86,12 +89,14 @@ export default function Dashboard() {
           emotion: selectedEmotion,
           direct_rating: directRating[0],
           notes: dailyMessage,
+          music: currentMusic,
         });
       }
 
       // Cleanup old mood data (keep only 7 days)
       await Storage.cleanupOldMoods();
-      
+      // Reload data after saving
+      await loadData();
       toast({
         title: "Succès",
         description: "Votre humeur a été enregistrée",
@@ -281,7 +286,7 @@ export default function Dashboard() {
                   <p>💭 {t('dashboard.emotion.title')} : {t(emotionMoods.find(m => m.value === selectedEmotion)?.labelKey || '')}</p>
                 )}
                 {currentMusic && (
-                  <p>🎵 {t('dashboard.music.title')} {t('dashboard.music.placeholder').toLowerCase()}</p>
+                  <p>🎵 {t('dashboard.music.title')} - {t('dashboard.music.placeholder').toLowerCase()}</p>
                 )}
                 {dailyMessage && (
                   <p>💝 Message personnel enregistré</p>
@@ -298,7 +303,7 @@ export default function Dashboard() {
           transition={{ delay: 0.8 }}
           className="mt-8"
         >
-          <MoodHistory />
+          <MoodHistory data={moodHistory}/>
         </motion.div>
 
         {/* Mood Calculation Section */}

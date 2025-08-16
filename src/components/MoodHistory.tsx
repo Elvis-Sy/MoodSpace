@@ -3,17 +3,10 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { Calendar, TrendingUp } from "lucide-react";
+import { Storage } from "@/lib/storage";
 
 // Données d'exemple pour la semaine
-const mockWeekData = [
-  { day: 'Lun', mood: 7, weather: 'sunny' },
-  { day: 'Mar', mood: 5, weather: 'cloudy' },
-  { day: 'Mer', mood: 8, weather: 'sunny' },
-  { day: 'Jeu', mood: 6, weather: 'rainy' },
-  { day: 'Ven', mood: 9, weather: 'sunny' },
-  { day: 'Sam', mood: 8, weather: 'cloudy' },
-  { day: 'Dim', mood: 7, weather: 'sunny' },
-];
+// const mockWeekData = (await Storage.getMoodDataForLast7Days());
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
@@ -29,10 +22,50 @@ const CustomTooltip = ({ active, payload, label }: any) => {
   return null;
 };
 
-export default function MoodHistory() {
+export default function MoodHistory({data}) {
   const { t } = useLanguage();
   
-  const averageMood = mockWeekData.reduce((sum, day) => sum + day.mood, 0) / mockWeekData.length;
+  const calculateOverallMoodScoreFromMock = (data) => {
+    if (!data || data.length === 0) {
+      console.warn("Le tableau data est vide. Le score ne peut pas être calculé.");
+      return 0;
+    }
+
+    const todayEntry = data[data.length - 1];
+    const todayRating = todayEntry?.mood || 0;
+
+    const directScore = todayRating * 0.40;
+
+    const daysWithEntries = data.filter(day => day?.mood > 0).length;
+    const frequencyScore = (daysWithEntries / data.length) * 10;
+    const frequencyWeightedScore = frequencyScore * 0.25;
+
+    let trendWeightedScore = 0;
+    if (data.length > 1) {
+      const firstMood = data[0]?.mood;
+      const lastMood = data[data.length - 1].mood;
+      const trendValue = lastMood - firstMood;
+
+      const normalizedTrend = (trendValue + 9) / 1.8;
+      trendWeightedScore = normalizedTrend * 0.35;
+    }
+    
+    const finalScore = directScore + frequencyWeightedScore + trendWeightedScore;
+
+    return Math.round(finalScore * 100) / 100;
+  };
+
+  const tendanceMood = ()=> {
+    const todayIndex = 6; 
+    if (todayIndex < 1) return 'unknown';
+
+    const moodToday = data[todayIndex]?.mood;
+    const moodYesterday = data[todayIndex - 1]?.mood;
+
+    if (moodToday > moodYesterday) return 'Positive';
+    if (moodToday < moodYesterday) return 'Negative';
+    return 'Neutral';
+  }
 
   return (
     <motion.div
@@ -61,26 +94,26 @@ export default function MoodHistory() {
                 <span className="text-sm font-medium text-foreground">Moyenne</span>
               </div>
               <p className="text-2xl font-bold text-primary">
-                {averageMood.toFixed(1)}/10
+                {calculateOverallMoodScoreFromMock(data)}/10
               </p>
             </div>
             <div className="text-center p-4 rounded-2xl bg-accent/10">
               <span className="text-sm font-medium text-foreground block mb-2">Meilleur jour</span>
               <p className="text-2xl font-bold text-accent">
-                {mockWeekData.find(d => d.mood === Math.max(...mockWeekData.map(d => d.mood)))?.day}
+                {data.find(d => d.mood === Math.max(...data.map(d => d.mood)))?.day}
               </p>
             </div>
             <div className="text-center p-4 rounded-2xl bg-secondary/10">
               <span className="text-sm font-medium text-foreground block mb-2">Tendance</span>
               <p className="text-2xl font-bold text-secondary-foreground">
-                📈 Positive
+                📈 {tendanceMood()}
               </p>
             </div>
           </div>
           
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={mockWeekData}>
+              <LineChart data={data}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis 
                   dataKey="day" 

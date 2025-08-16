@@ -20,8 +20,9 @@ export interface DatabaseTables {
     date: string;
     weather: string;
     emotion: string;
-    direct_rating: number; // 1-10 direct user evaluation
+    direct_rating: number;
     notes?: string;
+    music?: string;
     created_at: string;
     updated_at: string;
   };
@@ -91,6 +92,24 @@ export type TableData<T extends TableName> = DatabaseTables[T];
 
 // Storage utilities
 export class Storage {
+  static async getValue<T>(key: string): Promise<T | null> {
+    try {
+      const value = await get<T>(key);
+      return value ?? null;
+    } catch (error) {
+      console.error(`Erreur lors de la récupération de "${key}":`, error);
+      return null;
+    }
+  }
+
+  static async setValue<T>(key: string, value: T): Promise<void> {
+    try {
+      await set(key, value);
+    } catch (error) {
+      console.error(`Erreur lors de l'enregistrement de "${key}":`, error);
+    }
+  }
+
   // Generic CRUD operations
   static async create<T extends TableName>(
     table: T, 
@@ -182,6 +201,66 @@ export class Storage {
       .slice(0, limit);
   }
 
+  static async getPomodoroSessionForToday(): Promise<TableData<'pomodoro_sessions'> | null> {
+    const today = new Date().toISOString().split('T')[0]; // format YYYY-MM-DD
+    const sessions = await this.getAll('pomodoro_sessions');
+    return sessions.find(session => session.date === today) || null;
+  }
+
+  static async savePomodoroSessionForToday(
+    completedSessions: number, 
+    totalFocusTime: number = 0
+  ) {
+    const today = new Date().toISOString().split('T')[0];
+    const existingSession = await this.getPomodoroSessionForToday();
+
+    if (existingSession) {
+      return await this.update('pomodoro_sessions', existingSession.id, {
+        completed_sessions: completedSessions,
+        total_focus_time: totalFocusTime,
+      });
+    } else {
+      return await this.create('pomodoro_sessions', {
+        id: today,
+        date: today,
+        completed_sessions: completedSessions,
+        total_focus_time: totalFocusTime,
+      });
+    }
+  }
+
+  static getMoodDataForLast7Days = async (): Promise<any> => {
+    // 1. Récupérer toutes les humeurs depuis le stockage
+    const allMoods = await Storage.getAll('moods');
+
+    // 2. Créer une Map pour un accès rapide aux notes par date
+    const moodsByDate = new Map<string, number>();
+    allMoods.forEach(mood => {
+      moodsByDate.set(mood.date, mood.direct_rating || 0);
+    });
+
+    // 3. Générer les dates et noms de jours pour la semaine écoulée
+    const moodData: any[] = [];
+    const today = new Date();
+    
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - i);
+      
+      const formattedDate = date.toISOString().split('T')[0];
+      const dayName = date.toLocaleDateString('fr-FR', { weekday: 'short' });
+      
+      const moodNote = moodsByDate.get(formattedDate);
+
+      moodData.push({
+        day: dayName,
+        mood: moodNote !== undefined ? moodNote : 0,
+      });
+    }
+    
+    return moodData;
+  };
+
   // Cleanup methods to maintain data limits
   static async cleanupOldMoods(): Promise<void> {
     const moods = await this.getAll('moods');
@@ -223,80 +302,80 @@ export class Storage {
   }
 
   // Migration helper from localStorage
-  static async migrateFromLocalStorage(): Promise<void> {
-    try {
-      // Check if migration already done
-      const existing = await this.getUserSettings();
-      if (existing) return;
+  // static async migrateFromLocalStorage(): Promise<void> {
+  //   try {
+  //     // Check if migration already done
+  //     const existing = await this.getUserSettings();
+  //     if (existing) return;
 
-      // Migrate user settings
-      const theme = localStorage.getItem('theme') || 'system';
-      const language = localStorage.getItem('moodspace-language') || 'fr';
-      const animationType = localStorage.getItem('animation-type') || 'bubbles';
-      const animationEnabled = localStorage.getItem('animation-enabled') !== 'false';
-      const customTheme = localStorage.getItem('custom-theme');
+  //     // Migrate user settings
+  //     const theme = localStorage.getItem('theme') || 'system';
+  //     const language = localStorage.getItem('language') || 'fr';
+  //     const animationType = localStorage.getItem('animationType') || 'bubbles';
+  //     const animationEnabled = localStorage.getItem('animationEnabled') !== 'false';
+  //     const customTheme = localStorage.getItem('customTheme');
 
-      await this.create('user_settings', {
-        theme,
-        language,
-        animation_type: animationType,
-        animation_enabled: animationEnabled,
-        custom_theme: customTheme ? JSON.parse(customTheme) : undefined,
-      });
+  //     await this.create('user_settings', {
+  //       theme,
+  //       language,
+  //       animation_type: animationType,
+  //       animation_enabled: animationEnabled,
+  //       custom_theme: customTheme ? JSON.parse(customTheme) : undefined,
+  //     });
 
-      // Migrate moodboard
-      const moodboardData = localStorage.getItem('moodspace-moodboard');
-      if (moodboardData) {
-        const items = JSON.parse(moodboardData);
-        for (const item of items) {
-          await this.create('moodboard_items', {
-            src: item.src,
-            caption: item.caption,
-            id: item.id,
-          });
-        }
-      }
+  //     // Migrate moodboard
+  //     const moodboardData = localStorage.getItem('moodspace-moodboard');
+  //     if (moodboardData) {
+  //       const items = JSON.parse(moodboardData);
+  //       for (const item of items) {
+  //         await this.create('moodboard_items', {
+  //           src: item.src,
+  //           caption: item.caption,
+  //           id: item.id,
+  //         });
+  //       }
+  //     }
 
-      // Migrate mood and task data
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (!key) continue;
+  //     // Migrate mood and task data
+  //     for (let i = 0; i < localStorage.length; i++) {
+  //       const key = localStorage.key(i);
+  //       if (!key) continue;
 
-        if (key.startsWith('mood-')) {
-          const date = key.replace('mood-', '');
-          const data = JSON.parse(localStorage.getItem(key) || '{}');
-          if (data.weather && data.emotion) {
-            await this.create('moods', {
-              date,
-              weather: data.weather,
-              emotion: data.emotion,
-              direct_rating: data.direct_rating || 5,
-              notes: data.notes,
-            });
-          }
-        }
+  //       if (key.startsWith('mood-')) {
+  //         const date = key.replace('mood-', '');
+  //         const data = JSON.parse(localStorage.getItem(key) || '{}');
+  //         if (data.weather && data.emotion) {
+  //           await this.create('moods', {
+  //             date,
+  //             weather: data.weather,
+  //             emotion: data.emotion,
+  //             direct_rating: data.direct_rating || 5,
+  //             notes: data.notes,
+  //           });
+  //         }
+  //       }
 
-        if (key.startsWith('tasks-')) {
-          const date = key.replace('tasks-', '');
-          const tasks = JSON.parse(localStorage.getItem(key) || '[]');
-          for (let i = 0; i < tasks.length; i++) {
-            const task = tasks[i];
-            await this.create('tasks', {
-              date,
-              text: task.text,
-              completed: task.completed,
-              order: i,
-              id: task.id,
-            });
-          }
-        }
-      }
+  //       if (key.startsWith('tasks-')) {
+  //         const date = key.replace('tasks-', '');
+  //         const tasks = JSON.parse(localStorage.getItem(key) || '[]');
+  //         for (let i = 0; i < tasks.length; i++) {
+  //           const task = tasks[i];
+  //           await this.create('tasks', {
+  //             date,
+  //             text: task.text,
+  //             completed: task.completed,
+  //             order: i,
+  //             id: task.id,
+  //           });
+  //         }
+  //       }
+  //     }
 
-      console.log('Migration from localStorage completed');
-    } catch (error) {
-      console.error('Migration failed:', error);
-    }
-  }
+  //     console.log('Migration from localStorage completed');
+  //   } catch (error) {
+  //     console.error('Migration failed:', error);
+  //   }
+  // }
 
   // Clear all data
   static async clearAll(): Promise<void> {

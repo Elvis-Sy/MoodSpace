@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, RotateCcw, Coffee, Music, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { Storage } from "@/lib/storage"; 
 
 const WORK_TIME = 25 * 60; // 25 minutes
 const BREAK_TIME = 5 * 60; // 5 minutes
@@ -31,22 +32,21 @@ export default function PomodoroTimer() {
 
   // Load saved state
   useEffect(() => {
-    const today = new Date().toDateString();
-    const saved = localStorage.getItem(`pomodoro-${today}`);
-    if (saved) {
-      const data = JSON.parse(saved);
-      setCompletedPomodoros(data.completed || 0);
+  async function load() {
+    try {
+      const session = await Storage.getPomodoroSessionForToday();
+      setCompletedPomodoros(session?.completed_sessions || 0);
+    } catch (error) {
+      console.error(error);
     }
-  }, []);
+  }
+  load();
+}, []);
 
-  // Save completed pomodoros
-  useEffect(() => {
-    const today = new Date().toDateString();
-    localStorage.setItem(`pomodoro-${today}`, JSON.stringify({
-      completed: completedPomodoros,
-      date: today,
-    }));
-  }, [completedPomodoros]);
+useEffect(() => {
+  Storage.savePomodoroSessionForToday(completedPomodoros)
+    .catch(console.error);
+}, [completedPomodoros]);
 
   useEffect(() => {
     if (state === 'running') {
