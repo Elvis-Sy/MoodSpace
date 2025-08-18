@@ -129,6 +129,11 @@ export class Storage {
 
     const existingData = await this.getAll(table) || [];
     existingData.push(record);
+
+    if (existingData.length > 7) {
+      existingData.shift();
+    }
+
     await set(table, existingData);
     return record;
   }
@@ -304,82 +309,6 @@ export class Storage {
       });
     }
   }
-
-  // Migration helper from localStorage
-  // static async saveCardAesthetic(): Promise<void> {
-  //   try {
-  //     // Check if migration already done
-  //     const existing = await this.getUserSettings();
-  //     if (existing) return;
-
-  //     // Migrate user settings
-  //     const theme = localStorage.getItem('theme') || 'system';
-  //     const language = localStorage.getItem('language') || 'fr';
-  //     const animationType = localStorage.getItem('animationType') || 'bubbles';
-  //     const animationEnabled = localStorage.getItem('animationEnabled') !== 'false';
-  //     const customTheme = localStorage.getItem('customTheme');
-
-  //     await this.create('user_settings', {
-  //       theme,
-  //       language,
-  //       animation_type: animationType,
-  //       animation_enabled: animationEnabled,
-  //       custom_theme: customTheme ? JSON.parse(customTheme) : undefined,
-  //     });
-
-  //     // Migrate moodboard
-  //     const moodboardData = localStorage.getItem('moodspace-moodboard');
-  //     if (moodboardData) {
-  //       const items = JSON.parse(moodboardData);
-  //       for (const item of items) {
-  //         await this.create('moodboard_items', {
-  //           src: item.src,
-  //           caption: item.caption,
-  //           id: item.id,
-  //         });
-  //       }
-  //     }
-
-  //     // Migrate mood and task data
-  //     for (let i = 0; i < localStorage.length; i++) {
-  //       const key = localStorage.key(i);
-  //       if (!key) continue;
-
-  //       if (key.startsWith('mood-')) {
-  //         const date = key.replace('mood-', '');
-  //         const data = JSON.parse(localStorage.getItem(key) || '{}');
-  //         if (data.weather && data.emotion) {
-  //           await this.create('moods', {
-  //             date,
-  //             weather: data.weather,
-  //             emotion: data.emotion,
-  //             direct_rating: data.direct_rating || 5,
-  //             notes: data.notes,
-  //           });
-  //         }
-  //       }
-
-  //       if (key.startsWith('tasks-')) {
-  //         const date = key.replace('tasks-', '');
-  //         const tasks = JSON.parse(localStorage.getItem(key) || '[]');
-  //         for (let i = 0; i < tasks.length; i++) {
-  //           const task = tasks[i];
-  //           await this.create('tasks', {
-  //             date,
-  //             text: task.text,
-  //             completed: task.completed,
-  //             order: i,
-  //             id: task.id,
-  //           });
-  //         }
-  //       }
-  //     }
-
-  //     console.log('Migration from localStorage completed');
-  //   } catch (error) {
-  //     console.error('Migration failed:', error);
-  //   }
-  // }
 
   // Clear all data
   static async clearAll(): Promise<void> {

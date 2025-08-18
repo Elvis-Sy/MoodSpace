@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Storage } from "@/lib/storage";
-import { loadStoredTheme } from "@/lib/utils";
 
 type Theme = "light" | "dark" | "system";
 
