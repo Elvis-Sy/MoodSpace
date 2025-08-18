@@ -88,7 +88,7 @@ export default function Landing() {
           transition={{ delay: 1.2, duration: 0.6 }}
         >
           <Button
-            onClick={() => Storage.getAll("user_settings").then((data)=> console.log(data))}
+            onClick={() => navigate("/dashboard")}
             size="lg"
             className="px-8 py-4 text-lg rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300"
           >
