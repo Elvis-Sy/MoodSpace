@@ -76,7 +76,7 @@ export default function Moodboard() {
       const response = await axios.get("/api/unsplash");
 
       // Étape 2 : Extraction de l'URL de la photo
-      const photoUrl = response.data.urls.regular;
+      const photoUrl = response.data.photo;
 
       // Étape 3 : Création d'un nouvel élément
       const newItem = await Storage.create('moodboard_items', {
