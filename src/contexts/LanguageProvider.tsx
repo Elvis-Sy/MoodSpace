@@ -51,7 +51,7 @@ export const translations = {
     'dashboard.summary.title': 'Ton mood d\'aujourd\'hui ✨',
 
     // Tasks
-    'tasks.title': 'Mes 3 tâches du jour',
+    'tasks.title': 'Mes 5 tâches du jour',
     'tasks.subtitle': 'Concentrez-vous sur l\'essentiel, une tâche à la fois',
     'tasks.add.placeholder': 'Ajouter une nouvelle tâche...',
     'tasks.remaining': 'tâche restante | tâches restantes',
@@ -139,7 +139,7 @@ export const translations = {
     'dashboard.summary.title': 'Your mood today ✨',
 
     // Tasks
-    'tasks.title': 'My 3 Tasks Today',
+    'tasks.title': 'My 5 Tasks Today',
     'tasks.subtitle': 'Focus on the essentials, one task at a time',
     'tasks.add.placeholder': 'Add a new task...',
     'tasks.remaining': 'task remaining | tasks remaining',
