@@ -71,36 +71,32 @@ export default function Moodboard() {
   });
 
   const addPlaceholderImage = async () => {
-  try {
-    // Étape 1 : Appel à l'API Unsplash en utilisant la clé sécurisée
-    const response = await axios.get('https://api.unsplash.com/photos/random', {
-      headers: {
-        Authorization: `Client-ID ${UNSPLASH_ACCESS_KEY}`
-      }
-    });
+    try {
+      // Étape 1 : Appel à l'API Unsplash en utilisant la clé sécurisée
+      const response = await axios.get("/api/unsplash");
 
-    // Étape 2 : Extraction de l'URL de la photo
-    const photoUrl = response.data.urls.regular;
+      // Étape 2 : Extraction de l'URL de la photo
+      const photoUrl = response.data.urls.regular;
 
-    // Étape 3 : Création d'un nouvel élément
-    const newItem = await Storage.create('moodboard_items', {
-      src: photoUrl,
-      caption: "",
-    });
+      // Étape 3 : Création d'un nouvel élément
+      const newItem = await Storage.create('moodboard_items', {
+        src: photoUrl,
+        caption: "",
+      });
 
-    // Étape 4 : Mise à jour de l'état local
-    setItems(prev => [...prev, {
-      id: newItem.id,
-      src: newItem.src,
-      caption: newItem.caption,
-      createdAt: newItem.created_at,
-    }]);
+      // Étape 4 : Mise à jour de l'état local
+      setItems(prev => [...prev, {
+        id: newItem.id,
+        src: newItem.src,
+        caption: newItem.caption,
+        createdAt: newItem.created_at,
+      }]);
 
-  } catch (error) {
-    console.error("Erreur lors de l'ajout de l'image Unsplash:", error);
-    // Gérer l'erreur
-  }
-};
+    } catch (error) {
+      console.error("Erreur lors de l'ajout de l'image Unsplash:", error);
+      // Gérer l'erreur
+    }
+  };
 
   const deleteItem = async (id: string) => {
     await Storage.delete('moodboard_items', id);
