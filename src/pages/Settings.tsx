@@ -27,47 +27,6 @@ export default function Settings() {
   const { animationType, setAnimationType, isAnimationEnabled, setIsAnimationEnabled } = useAnimation();
   const { toast } = useToast();
 
-  const exportData = async () => {
-    const allData: any = {
-      moodboard: await Storage.getAll('moodboard_items'),
-      tasks: {},
-      moods: {},
-      settings: await Storage.getUserSettings(),
-      exportDate: new Date().toISOString(),
-    };
-
-    // Récupérer toutes les dates de tasks
-    const tasks = await Storage.getAll('tasks');
-    // Regroupe les tasks par date
-    tasks.forEach(task => {
-      if (!allData.tasks[task.date]) allData.tasks[task.date] = [];
-      allData.tasks[task.date].push(task);
-    });
-
-    // Même chose pour moods
-    const moods = await Storage.getAll('moods');
-    moods.forEach(mood => {
-      allData.moods[mood.date] = mood;
-    });
-
-    const dataStr = JSON.stringify(allData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `moodspace-export-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: "Export successful",
-      description: "Your data has been exported to JSON file",
-    });
-  };
-
   const clearAllData = async () => {
     if (window.confirm(t('settings.clear.confirm'))) {
       await Storage.clearAll();
@@ -174,7 +133,7 @@ export default function Settings() {
                 onClick={() => setLanguage("en")}
                 className="flex items-center gap-2 h-auto py-4 rounded-2xl"
               >
-                🇬🇧 {t('settings.language.english')}
+                🇺🇸 {t('settings.language.english')}
               </Button>
             </div>
           </Card>
@@ -250,32 +209,6 @@ export default function Settings() {
                 </Button>
               </div>
             )}
-          </Card>
-        </motion.div>
-
-        {/* Data Export */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <div className="flex items-center gap-3 mb-3">
-              <Download className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-medium text-foreground">
-                {t('settings.export.title')}
-              </h2>
-            </div>
-            <p className="text-muted-foreground text-sm mb-4">
-              {t('settings.export.desc')}
-            </p>
-            <Button
-              onClick={exportData}
-              className="w-full rounded-2xl"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              {t('settings.export.button')}
-            </Button>
           </Card>
         </motion.div>
 
