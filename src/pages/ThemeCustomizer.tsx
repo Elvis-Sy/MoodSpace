@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,17 @@ export default function ThemeCustomizer() {
   const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedCustomTheme, setSelectedCustomTheme] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadCustomTheme = async()=>{
+      const loaded = await Storage.getValue("customTheme");
+      if (loaded) {
+        setSelectedCustomTheme((loaded as {id: string}).id);
+      }
+    } 
+
+    loadCustomTheme();
+  },[])
 
   const customThemes: CustomTheme[] = [
     {
@@ -242,8 +253,9 @@ export default function ThemeCustomizer() {
     root.style.setProperty('--card', colorsToApply.card);
 
     try {
-      await Storage.setValue("customTheme", customTheme.id).catch(console.error);
-      await Storage.updateUserSettings({ custom_theme: customTheme });
+      const {icon, ...filterTheme} = customTheme;
+      await Storage.setValue("customTheme", filterTheme).catch(console.error);
+      await Storage.updateUserSettings({ custom_theme: filterTheme });
       setSelectedCustomTheme(customTheme.id);
       toast({
         title: `Thème ${customTheme.name} activé !`,
