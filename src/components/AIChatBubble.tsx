@@ -1,3 +1,4 @@
+// AIChatBubble.tsx
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, Send, X, Sparkles } from "lucide-react";
@@ -5,6 +6,9 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Card } from "./ui/card";
 import { ScrollArea } from "./ui/scroll-area";
+import { Storage } from "@/lib/storage";
+import OpenAI from "openai";
+import axios from "axios";
 
 interface Message {
   id: number;
@@ -33,14 +37,49 @@ export default function AIChatBubble() {
 
   useEffect(scrollToBottom, [messages]);
 
-  const moodResponses = [
-    "Voici une petite blague pour vous : Pourquoi les poissons n'aiment pas jouer au tennis ? Parce qu'ils ont peur du filet ! 🐟",
-    "Rappelez-vous : chaque jour est une nouvelle opportunité de sourire. Vous êtes plus fort que vous ne le pensez ! 💪",
-    "Prenez une grande respiration. Inspirez la positivité, expirez le stress. Vous faites du super travail ! 🌟",
-    "Une petite astuce bien-être : regardez par la fenêtre et trouvez quelque chose de beau dans la nature. Cela peut instantanément améliorer votre humeur ! 🌸",
-    "Vous savez quoi ? Vous êtes unique et précieux. Même les jours difficiles font partie de votre belle histoire ! ✨"
-  ];
+  // Récupère le mood du jour
+  const getTodaysMood = async () => {
+    const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+    return await Storage.getMoodByDate(today);
+  };
 
+  // Crée le prompt pour l'IA selon le mood et le message utilisateur
+  const buildPrompt = async (userInput: string) => {
+    const mood = await getTodaysMood();
+    let prompt = userInput;
+
+    if (mood) {
+      switch (mood.emotion) {
+        case "happy":
+        case "joy":
+          prompt = `L'utilisateur se sent joyeux aujourd'hui. Répond de façon motivante et légère : ${userInput}`;
+          break;
+        case "sad":
+        case "anxious":
+          prompt = `L'utilisateur se sent triste aujourd'hui. Répond de manière réconfortante et encourageante : ${userInput}`;
+          break;
+        case "neutral":
+        default:
+          prompt = `L'utilisateur se sent neutre aujourd'hui. Répond de manière naturelle et amicale : ${userInput}`;
+          break;
+      }
+    }
+
+    return prompt;
+  };
+
+  // Appel à Hugging Face Router (DeepSeek-R1:novita par ex.)
+  const getAIResponse = async (prompt: string) => {
+    try {
+      const res = await axios.post('/api/hfChat', { prompt });
+      return res.data.text ?? '⚠️ Une erreur est survenue avec l’IA.';
+    } catch (err: any) {
+      console.error('Erreur API client:', err?.response?.data || err.message);
+      return '⚠️ Une erreur est survenue avec l’IA.';
+    }
+  };
+
+  // Gestion de l'envoi du message
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
@@ -55,24 +94,36 @@ export default function AIChatBubble() {
     setInputValue("");
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const randomResponse = moodResponses[Math.floor(Math.random() * moodResponses.length)];
+    try {
+      const prompt = await buildPrompt(inputValue);
+      const aiText = await getAIResponse(prompt);
+
       const aiMessage: Message = {
         id: messages.length + 2,
-        text: randomResponse,
+        text: aiText,
         isUser: false,
         timestamp: new Date()
       };
+
       setMessages(prev => [...prev, aiMessage]);
+    } catch (err) {
+      console.error(err);
+      setMessages(prev => [
+        ...prev,
+        {
+          id: messages.length + 2,
+          text: "Désolé, je n'ai pas pu répondre 😢",
+          isUser: false,
+          timestamp: new Date()
+        }
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 1500);
+    }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      handleSendMessage();
-    }
+    if (e.key === "Enter") handleSendMessage();
   };
 
   return (
@@ -91,19 +142,11 @@ export default function AIChatBubble() {
         >
           <MessageCircle className="h-6 w-6" />
         </Button>
-        
-        {/* Floating animation indicator */}
+
         <motion.div
           className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [1, 0.8, 1]
-          }}
-          transition={{
-            duration: 2,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
+          animate={{ scale: [1, 1.2, 1], opacity: [1, 0.8, 1] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
         />
       </motion.div>
 
@@ -153,20 +196,20 @@ export default function AIChatBubble() {
                         key={message.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
+                        className={`flex ${message.isUser ? "justify-end" : "justify-start"}`}
                       >
                         <div
                           className={`max-w-[80%] p-3 rounded-lg text-sm ${
                             message.isUser
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-accent/50 text-foreground'
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-accent/50 text-foreground"
                           }`}
                         >
                           {message.text}
                         </div>
                       </motion.div>
                     ))}
-                    
+
                     {isTyping && (
                       <motion.div
                         initial={{ opacity: 0 }}
@@ -176,8 +219,14 @@ export default function AIChatBubble() {
                         <div className="bg-accent/50 p-3 rounded-lg text-sm">
                           <div className="flex space-x-1">
                             <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" />
-                            <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                            <div className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                            <div
+                              className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
+                              style={{ animationDelay: "0.1s" }}
+                            />
+                            <div
+                              className="w-2 h-2 bg-muted-foreground rounded-full animate-bounce"
+                              style={{ animationDelay: "0.2s" }}
+                            />
                           </div>
                         </div>
                       </motion.div>
