@@ -24,10 +24,14 @@ export default function PomodoroTimer() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const musicTracks = [
-    { name: "Focus Ambience", url: "https://www.bensound.com/bensound-music/bensound-relaxing.mp3" },
-    { name: "Nature Sounds", url: "https://www.bensound.com/bensound-music/bensound-sunny.mp3" },
-    { name: "Zen Garden", url: "https://www.bensound.com/bensound-music/bensound-dreams.mp3" },
-    { name: "Coffee Shop", url: "https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3" }
+    { name: "Narrow Skies", url: "/musics/Aestia-ft.-Narrow-Skies(chosic.com).mp3" },
+    { name: "Graveyard", url: "/musics/Asian-Graveyard-Remastered(chosic.com).mp3" },
+    { name: "Beauty", url: "/musics/Beauty(chosic.com).mp3" },
+    { name: "Eyes in the void", url: "/musics/EyesInTheVoid-chosic.com_.mp3" },
+    { name: "Golden hour", url: "/musics/Golden-Hour-chosic.com_.mp3" },
+    { name: "Precious memories", url: "/musics/precious-memories(chosic.com).mp3" },
+    { name: "The lengend", url: "/musics/wombat-noises-audio-the-legend-of-narmer(chosic.com).mp3" },
+    
   ];
 
   // Load saved state
@@ -139,6 +143,13 @@ useEffect(() => {
   const nextTrack = () => {
     const newTrack = (currentTrack + 1) % musicTracks.length;
     setCurrentTrack(newTrack);
+    setTimeout(() => {
+    if (musicEnabled && audioRef.current) {
+      audioRef.current.pause(); // reset au cas où
+      audioRef.current.currentTime = 0;
+      audioRef.current.play().catch(console.error);
+    }
+  }, 50);
   };
 
   const formatTime = (seconds: number) => {
