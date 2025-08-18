@@ -71,32 +71,25 @@ export default function Moodboard() {
   });
 
   const addPlaceholderImage = async () => {
-    try {
-      // Étape 1 : Appel à l'API Unsplash en utilisant la clé sécurisée
-      const response = await axios.get("/api/unsplash");
+  try {
+    const response = await axios.get("/api/unsplash");
+    const photoUrl = response.data.photo;
 
-      // Étape 2 : Extraction de l'URL de la photo
-      const photoUrl = response.data.photo;
+    const newItem = await Storage.create('moodboard_items', {
+      src: photoUrl,
+      caption: "",
+    });
 
-      // Étape 3 : Création d'un nouvel élément
-      const newItem = await Storage.create('moodboard_items', {
-        src: photoUrl,
-        caption: "",
-      });
-
-      // Étape 4 : Mise à jour de l'état local
-      setItems(prev => [...prev, {
-        id: newItem.id,
-        src: newItem.src,
-        caption: newItem.caption,
-        createdAt: newItem.created_at,
-      }]);
-
-    } catch (error) {
-      console.error("Erreur lors de l'ajout de l'image Unsplash:", error);
-      // Gérer l'erreur
-    }
-  };
+    setItems(prev => [...prev, {
+      id: newItem.id,
+      src: newItem.src,
+      caption: newItem.caption,
+      createdAt: newItem.created_at,
+    }]);
+  } catch (error) {
+    console.error("Erreur lors de l'ajout de l'image Unsplash:", error);
+  }
+};
 
   const deleteItem = async (id: string) => {
     await Storage.delete('moodboard_items', id);
