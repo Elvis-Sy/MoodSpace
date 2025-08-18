@@ -113,6 +113,7 @@ export default function AestheticCards() {
 
       if(cardData){
         await Storage.create("aesthetic_cards", cardData);
+        await Storage.cleanupOldAestheticCards();
         const updatedHistory = await Storage.getRecentAestheticCards(2);
         setCardHistory(updatedHistory);
       }
@@ -154,6 +155,7 @@ export default function AestheticCards() {
 
       if(cardData){
         await Storage.create("aesthetic_cards", cardData);
+        await Storage.cleanupOldAestheticCards();
         const updatedHistory = await Storage.getRecentAestheticCards(2);
         setCardHistory(updatedHistory);
       }

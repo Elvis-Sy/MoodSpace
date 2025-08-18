@@ -3,7 +3,6 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { Calendar, TrendingUp } from "lucide-react";
-import { Storage } from "@/lib/storage";
 
 // Données d'exemple pour la semaine
 // const mockWeekData = (await Storage.getMoodDataForLast7Days());
