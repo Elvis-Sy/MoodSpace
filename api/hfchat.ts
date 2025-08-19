@@ -1,9 +1,28 @@
-// api/hfChat.ts
-import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { VercelRequest, VercelResponse } from '@vercel/node';
+import OpenAI from 'openai';
 
-export default function handler(req: VercelRequest, res: VercelResponse) {
-  res.status(200).json({
-    message: "API HuggingFace test OK 🚀",
-    echo: req.query?.q || "Aucune requête reçue",
-  });
+const client = new OpenAI({
+  baseURL: 'https://router.huggingface.co/v1',
+  apiKey: process.env.HF_API_KEY,
+});
+ 
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  const { prompt } = req.body;
+  if (!prompt) return res.status(400).json({ error: 'Missing prompt' });
+
+  try {
+    const completion = await client.chat.completions.create({
+      model: 'deepseek-ai/DeepSeek-R1:novita', // version exacte ici
+      messages: [{ role: 'user', content: prompt }],
+    });
+
+    const text = completion.choices[0]?.message?.content ?? 'Réponse vide';
+    res.status(200).json({ text });
+  } catch (err: any) {
+    console.error(err);
+    res.status(500).json({ error: 'Erreur Hugging Face Router' });
+  }
 }

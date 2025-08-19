@@ -71,8 +71,7 @@ export default function AIChatBubble() {
   const getAIResponse = async (prompt: string) => {
     try {
       const res = await axios.post('/api/hfchat', { prompt });
-      console.log('Réponse IA:', res.data);
-      return res.data.text ?? '⚠️ Une erreur est survenue avec l’IA.';
+      return res.data.text ?? '⚠️ Vérifiez votre connexion internet ou réessayez plus tard.';
     } catch (err: any) {
       console.error('Erreur API client:', err?.response?.data || err.message);
       return '⚠️ Une erreur est survenue avec l’IA.';
