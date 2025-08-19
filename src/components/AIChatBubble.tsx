@@ -7,7 +7,6 @@ import { Input } from "./ui/input";
 import { Card } from "./ui/card";
 import { ScrollArea } from "./ui/scroll-area";
 import { Storage } from "@/lib/storage";
-import OpenAI from "openai";
 import axios from "axios";
 
 interface Message {
@@ -71,7 +70,7 @@ export default function AIChatBubble() {
   // Appel à Hugging Face Router (DeepSeek-R1:novita par ex.)
   const getAIResponse = async (prompt: string) => {
     try {
-      const res = await axios.post('/api/hfChat', { prompt });
+      const res = await axios.post('/api/hfchat', { prompt });
       console.log('Réponse IA:', res.data);
       return res.data.text ?? '⚠️ Une erreur est survenue avec l’IA.';
     } catch (err: any) {
