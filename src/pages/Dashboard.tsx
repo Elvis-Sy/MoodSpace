@@ -11,7 +11,6 @@ import { useToast } from "@/hooks/use-toast";
 import MoodHistory from "@/components/MoodHistory";
 import MoodCalculation from "@/components/MoodCalculation";
 import AIChatBubble from "@/components/AIChatBubble";
-import FeedbackSection from "@/components/FeedbackSection";
 import { Storage } from "@/lib/storage";
 
 const weatherMoods = [
@@ -139,28 +138,6 @@ export default function Dashboard() {
           </p>
         </motion.div>
 
-        {/* Daily Message */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
-          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <div className="flex items-center gap-3 mb-4">
-              <Heart className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-medium text-foreground">
-                {t('dashboard.today')}
-              </h2>
-            </div>
-            <Textarea
-              placeholder={t('dashboard.message.placeholder')}
-              value={dailyMessage}
-              onChange={(e) => setDailyMessage(e.target.value)}
-              className="min-h-[100px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
-            />
-          </Card>
-        </motion.div>
-
         {/* Mood Selectors */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -169,77 +146,109 @@ export default function Dashboard() {
           className="space-y-6"
         >
           <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <h3 className="text-lg font-medium text-foreground mb-6">
-              Évaluation de votre humeur
-            </h3>
-            
-            {/* Direct Rating */}
-            <div className="space-y-4 mb-6">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium text-foreground">
-                  Évaluation directe (1-10)
-                </Label>
-                <div className="flex items-center gap-2">
-                  <Star className="h-4 w-4 text-yellow-500" />
-                  <span className="text-lg font-semibold text-primary">
-                    {directRating[0]}/10
-                  </span>
+            {/* Daily Message */}
+            <div className="">
+              <div className="flex items-center gap-3 mb-4">
+                <Heart className="w-5 h-5 text-primary" />
+                <h2 className="text-lg font-medium text-foreground">
+                  {t('dashboard.today')}
+                </h2>
+              </div>
+              <Textarea
+                placeholder={t('dashboard.message.placeholder')}
+                value={dailyMessage}
+                onChange={(e) => setDailyMessage(e.target.value)}
+                className="min-h-[100px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
+              />
+            </div>
+
+            {/* Music Mood */}
+            <div className="mt-5">
+              <div className="flex items-center gap-3 mb-4">
+                <Music className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-medium text-foreground">
+                  {t('dashboard.music.title')}
+                </h3>
+              </div>
+              <Textarea
+                placeholder={t('dashboard.music.placeholder')}
+                value={currentMusic}
+                onChange={(e) => setCurrentMusic(e.target.value)}
+                className="min-h-[80px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
+              />
+            </div>
+            <div className="mt-10">
+              <h3 className="text-lg font-medium text-foreground mb-6">
+                Évaluation de votre humeur
+              </h3>
+              
+              {/* Direct Rating */}
+              <div className="space-y-4 mb-6">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium text-foreground">
+                    Évaluation directe (1-10)
+                  </Label>
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 text-yellow-500" />
+                    <span className="text-lg font-semibold text-primary">
+                      {directRating[0]}/10
+                    </span>
+                  </div>
+                </div>
+                <Slider
+                  value={directRating}
+                  onValueChange={setDirectRating}
+                  max={10}
+                  min={1}
+                  step={1}
+                  className="w-full"
+                />
+                <div className="flex justify-between text-xs text-muted-foreground">
+                  <span>Très mauvais</span>
+                  <span>Excellent</span>
                 </div>
               </div>
-              <Slider
-                value={directRating}
-                onValueChange={setDirectRating}
-                max={10}
-                min={1}
-                step={1}
-                className="w-full"
-              />
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Très mauvais</span>
-                <span>Excellent</span>
+
+              {/* Weather Mood */}
+              <div className="space-y-4">
+                <h4 className="text-sm font-medium text-foreground">
+                  {t('dashboard.weather.title')}
+                </h4>
+                <div className="flex gap-3">
+                  {weatherMoods.map((mood) => (
+                    <Button
+                      key={mood.value}
+                      variant={selectedWeather === mood.value ? "default" : "outline"}
+                      onClick={() => setSelectedWeather(mood.value)}
+                      className="flex-1 group flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
+                    >
+                      <mood.icon className="w-6 h-6" />
+                      <span className="text-sm">{t(mood.labelKey)}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Emotion Mood */}
+              <div className="space-y-4 mt-6">
+                <h4 className="text-sm font-medium text-foreground">
+                  {t('dashboard.emotion.title')}
+                </h4>
+                <div className="flex gap-3">
+                  {emotionMoods.map((mood) => (
+                    <Button
+                      key={mood.value}
+                      variant={selectedEmotion === mood.value ? "default" : "outline"}
+                      onClick={() => setSelectedEmotion(mood.value)}
+                      className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
+                    >
+                      <mood.icon className={`w-6 h-6 ${selectedEmotion === mood.value ? "text-white" : mood.color}`} />
+                      <span className="text-sm">{t(mood.labelKey)}</span>
+                    </Button>
+                  ))}
+                </div>
               </div>
             </div>
-
-            {/* Weather Mood */}
-            <div className="space-y-4">
-              <h4 className="text-sm font-medium text-foreground">
-                {t('dashboard.weather.title')}
-              </h4>
-              <div className="flex gap-3">
-                {weatherMoods.map((mood) => (
-                  <Button
-                    key={mood.value}
-                    variant={selectedWeather === mood.value ? "default" : "outline"}
-                    onClick={() => setSelectedWeather(mood.value)}
-                    className="flex-1 group flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
-                  >
-                    <mood.icon className="w-6 h-6" />
-                    <span className="text-sm">{t(mood.labelKey)}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {/* Emotion Mood */}
-            <div className="space-y-4 mt-6">
-              <h4 className="text-sm font-medium text-foreground">
-                {t('dashboard.emotion.title')}
-              </h4>
-              <div className="flex gap-3">
-                {emotionMoods.map((mood) => (
-                  <Button
-                    key={mood.value}
-                    variant={selectedEmotion === mood.value ? "default" : "outline"}
-                    onClick={() => setSelectedEmotion(mood.value)}
-                    className="flex-1 flex flex-col items-center gap-2 h-auto py-4 rounded-2xl"
-                  >
-                    <mood.icon className={`w-6 h-6 ${selectedEmotion === mood.value ? "text-white" : mood.color}`} />
-                    <span className="text-sm">{t(mood.labelKey)}</span>
-                  </Button>
-                ))}
-              </div>
-            </div>
-
             {/* Save Button */}
             <Button
               onClick={saveMoodData}
@@ -250,21 +259,6 @@ export default function Dashboard() {
             </Button>
           </Card>
 
-          {/* Music Mood */}
-          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <div className="flex items-center gap-3 mb-4">
-              <Music className="w-5 h-5 text-primary" />
-              <h3 className="text-lg font-medium text-foreground">
-                {t('dashboard.music.title')}
-              </h3>
-            </div>
-            <Textarea
-              placeholder={t('dashboard.music.placeholder')}
-              value={currentMusic}
-              onChange={(e) => setCurrentMusic(e.target.value)}
-              className="min-h-[80px] bg-background/50 border-border/50 focus:border-primary/50 transition-colors resize-none"
-            />
-          </Card>
         </motion.div>
 
         {/* Daily Summary */}
@@ -314,16 +308,6 @@ export default function Dashboard() {
           className="mt-8"
         >
           <MoodCalculation />
-        </motion.div>
-
-        {/* Feedback Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="mt-8"
-        >
-          <FeedbackSection />
         </motion.div>
       </motion.div>
       <AIChatBubble />
