@@ -233,7 +233,7 @@ export default function Moodboard() {
                             placeholder={t('moodboard.caption.placeholder')}
                             className="bg-background/50 border-border/50 mt-2"
                             onKeyPress={(e) => {
-                              if (e.key === 'Enter') {
+                              if (e.key === 'Enter' && !e.shiftKey) {
                                 updateCaption(item.id, tempCaption);
                               }
                             }}

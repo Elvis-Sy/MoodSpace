@@ -212,19 +212,19 @@ export default function AestheticCards() {
         className="p-1 group rounded-2xl cursor-pointer transition-all duration-200 hover:ring-2 ring-primary/50"
       >
         <div
-          className={`w-52 p-8 h-60 group-active:opacity-60 bg-gradient-to-br ${data.backgroundColor} rounded-xl shadow-md relative overflow-hidden`}
+          className={`w-40 md:w-52 p-6 h-48 md:h-60 group-active:opacity-60 bg-gradient-to-br ${data.backgroundColor} rounded-xl shadow-md relative overflow-hidden`}
         >
           <div className="flex flex-col h-full justify-center items-center text-center space-y-4">
             <div className="space-y-1">
-              <h4 className={`text-base font-bold ${data.textColor} break-words`}>
+              <h4 className={`text-[12px] md:text-[15px] font-bold ${data.textColor} break-words`}>
                 {data.title || "Titre"}
               </h4>
-              <p className={`text-xs opacity-70 ${data.textColor}`}>
+              <p className={`text-[8px] md:text-xs opacity-70 ${data.textColor}`}>
                 {data.subtitle || "Sous-titre"}
               </p>
             </div>
             <div className={`text-center ${data.textColor} opacity-90`}>
-              <p className="text-xs leading-relaxed italic">
+              <p className="text-[8px] md:text-xs leading-relaxed italic">
                 "{data.message.substring(0, 40)}..."
               </p>
             </div>
@@ -449,13 +449,13 @@ export default function AestheticCards() {
               </div>
             </Card>
             
-            <div className="flex flex-col items-center mt-8 space-y-4">
+            <div className="flex flex-col w-full items-center mt-8 space-y-4">
               {cardHistory.length > 0 && (
                 <>
                   <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400">
                     {t('cards.exported.last')}
                   </h3>
-                  <div className="flex space-x-4">
+                  <div className="flex space-x-2">
                     {cardHistory.map((card, index) => renderMiniCard(card, index))}
                   </div>
                 </>
