@@ -149,7 +149,7 @@ useEffect(() => {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(console.error);
     }
-  }, 50);
+  }, 100);
   };
 
   const formatTime = (seconds: number) => {

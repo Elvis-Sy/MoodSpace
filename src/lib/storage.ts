@@ -89,6 +89,16 @@ export interface DatabaseTables {
     created_at: string;
     updated_at: string;
   };
+
+  // Conversations with AI assistant
+  conversations: {
+    id: string;
+    date: string;   // format YYYY-MM-DD
+    message: string;
+    role: 'user' | 'assistant';
+    created_at: string;
+    updated_at: string;
+  };
 }
 
 export type TableName = keyof DatabaseTables;
@@ -309,6 +319,45 @@ export class Storage {
       });
     }
   }
+
+  // Sauvegarde une conversation et supprime celles des jours précédents
+  static async saveConversation(message: string, role: 'user' | 'assistant') {
+    const today = new Date().toISOString().split("T")[0];
+    const conversations = await this.getAll("conversations");
+
+    // Supprimer les anciennes (≠ aujourd'hui)
+    const filtered = conversations.filter(c => c.date === today);
+
+    const now = new Date().toISOString();
+    const record = {
+      id: crypto.randomUUID(),
+      date: today,
+      message,
+      role,
+      created_at: now,
+      updated_at: now,
+    };
+
+    filtered.push(record);
+    await set("conversations", filtered);
+    return record;
+  }
+
+  // Récupérer seulement les conversations du jour
+  static async getTodayConversations() {
+    const today = new Date().toISOString().split("T")[0];
+    const conversations = await this.getAll("conversations");
+    return conversations.filter(c => c.date === today);
+  }
+
+  // Nettoyage manuel (au cas où)
+  static async cleanupOldConversations() {
+    const today = new Date().toISOString().split("T")[0];
+    const conversations = await this.getAll("conversations");
+    const filtered = conversations.filter(c => c.date === today);
+    await set("conversations", filtered);
+  }
+
 
   // Clear all data
   static async clearAll(): Promise<void> {

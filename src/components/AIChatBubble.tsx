@@ -3,14 +3,14 @@ import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, Send, X, Sparkles } from "lucide-react";
 import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
 import { Card } from "./ui/card";
 import { ScrollArea } from "./ui/scroll-area";
 import { Storage } from "@/lib/storage";
 import axios from "axios";
 
 interface Message {
-  id: number;
+  id: string;
   text: string;
   isUser: boolean;
   timestamp: Date;
@@ -18,14 +18,7 @@ interface Message {
 
 export default function AIChatBubble() {
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: "Salut ! Je suis votre assistant IA pour MoodSpace. Comment puis-je vous aider aujourd'hui ? 😊",
-      isUser: false,
-      timestamp: new Date()
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -35,6 +28,41 @@ export default function AIChatBubble() {
   };
 
   useEffect(scrollToBottom, [messages]);
+
+  // Charger les conversations du jour
+  useEffect(() => {
+    const loadTodayMessages = async () => {
+      const todayConvos = await Storage.getTodayConversations();
+      if (todayConvos.length > 0) {
+        setMessages(
+          todayConvos.map((c) => ({
+            id: c.id,
+            text: c.message,
+            isUser: c.role === "user",
+            timestamp: new Date(c.created_at),
+          }))
+        );
+      } else {
+        // Message d'accueil si aucune conversation aujourd'hui
+        const welcome: Message = {
+          id: crypto.randomUUID(),
+          text: "Salut ! Je suis votre assistant IA pour MoodSpace. Comment puis-je vous aider aujourd'hui ? 😊",
+          isUser: false,
+          timestamp: new Date(),
+        };
+        setMessages([welcome]);
+        await Storage.saveConversation(welcome.text, "assistant");
+      }
+    };
+
+    loadTodayMessages();
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      scrollToBottom();
+    }
+  }, [isOpen]);
 
   // Récupère le mood du jour
   const getTodaysMood = async () => {
@@ -48,20 +76,7 @@ export default function AIChatBubble() {
     let prompt = userInput;
 
     if (mood) {
-      switch (mood.emotion) {
-        case "happy":
-        case "joy":
-          prompt = `L'utilisateur se sent joyeux aujourd'hui. Répond de façon motivante et légère : ${userInput}`;
-          break;
-        case "sad":
-        case "anxious":
-          prompt = `L'utilisateur se sent triste aujourd'hui. Répond de manière réconfortante et encourageante : ${userInput}`;
-          break;
-        case "neutral":
-        default:
-          prompt = `L'utilisateur se sent neutre aujourd'hui. Répond de manière naturelle et amicale : ${userInput}`;
-          break;
-      }
+      prompt = `L'utilisateur se sent ${mood.emotion} avec une méteo intérieure: ${mood.weather}. Sa musique du moment: ${mood.music || "il n'en a pas"}. Répond de manière adaptée : ${userInput}`;
     }
 
     return prompt;
@@ -82,14 +97,18 @@ export default function AIChatBubble() {
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
 
+    const now = new Date();
+
     const userMessage: Message = {
-      id: messages.length + 1,
+      id: crypto.randomUUID(),
       text: inputValue,
       isUser: true,
       timestamp: new Date()
     };
 
     setMessages(prev => [...prev, userMessage]);
+    await Storage.saveConversation(userMessage.text, "user");
+
     setInputValue("");
     setIsTyping(true);
 
@@ -98,31 +117,34 @@ export default function AIChatBubble() {
       const aiText = await getAIResponse(prompt);
 
       const aiMessage: Message = {
-        id: messages.length + 2,
+        id: crypto.randomUUID(),
         text: aiText,
         isUser: false,
         timestamp: new Date()
       };
 
       setMessages(prev => [...prev, aiMessage]);
+      await Storage.saveConversation(aiMessage.text, "assistant");
     } catch (err) {
       console.error(err);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: messages.length + 2,
-          text: "Désolé, je n'ai pas pu répondre 😢",
-          isUser: false,
-          timestamp: new Date()
-        }
-      ]);
+      const errorMessage: Message = {
+        id: crypto.randomUUID(),
+        text: "Désolé, je n'ai pas pu répondre 😢",
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+      await Storage.saveConversation(errorMessage.text, "assistant");
     } finally {
       setIsTyping(false);
     }
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") handleSendMessage();
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
   };
 
   return (
@@ -237,12 +259,12 @@ export default function AIChatBubble() {
                 {/* Input */}
                 <div className="p-4 border-t border-border/50 bg-card/80">
                   <div className="flex gap-2">
-                    <Input
+                    <Textarea
                       value={inputValue}
                       onChange={(e) => setInputValue(e.target.value)}
                       onKeyPress={handleKeyPress}
                       placeholder="Tapez votre message..."
-                      className="flex-1 bg-background/70 border-border/50"
+                      className="flex-1 bg-background/70 border-border/50 rounded-md p-2 resize-none"
                     />
                     <Button
                       onClick={handleSendMessage}
