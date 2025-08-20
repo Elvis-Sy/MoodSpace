@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Play, Pause, RotateCcw, Coffee, Music, Volume2, VolumeX } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
+import { Storage } from "@/lib/storage"; 
 
 const WORK_TIME = 25 * 60; // 25 minutes
 const BREAK_TIME = 5 * 60; // 5 minutes
@@ -20,33 +21,56 @@ export default function PomodoroTimer() {
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [currentTrack, setCurrentTrack] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  
+  // Utilisez un useRef pour stocker tous les éléments audio
+  const audioRefs = useRef<Map<number, HTMLAudioElement>>(new Map());
 
   const musicTracks = [
-    { name: "Focus Ambience", url: "https://www.bensound.com/bensound-music/bensound-relaxing.mp3" },
-    { name: "Nature Sounds", url: "https://www.bensound.com/bensound-music/bensound-sunny.mp3" },
-    { name: "Zen Garden", url: "https://www.bensound.com/bensound-music/bensound-dreams.mp3" },
-    { name: "Coffee Shop", url: "https://www.bensound.com/bensound-music/bensound-jazzyfrenchy.mp3" }
+    { name: "Beauty", url: "/musics/Beauty(chosic.com).mp3" },
+    { name: "Narrow Skies", url: "/musics/Aestia-ft.-Narrow-Skies(chosic.com).mp3" },
+    { name: "Graveyard", url: "/musics/Asian-Graveyard-Remastered(chosic.com).mp3" },
+    { name: "Eyes in the void", url: "/musics/EyesInTheVoid-chosic.com_.mp3" },
+    { name: "Golden hour", url: "/musics/Golden-Hour-chosic.com_.mp3" },
+    { name: "Precious memories", url: "/musics/precious-memories(chosic.com).mp3" },
+    { name: "The lengend", url: "/musics/wombat-noises-audio-the-legend-of-narmer(chosic.com).mp3" },
+    
   ];
 
   // Load saved state
   useEffect(() => {
-    const today = new Date().toDateString();
-    const saved = localStorage.getItem(`pomodoro-${today}`);
-    if (saved) {
-      const data = JSON.parse(saved);
-      setCompletedPomodoros(data.completed || 0);
+    async function load() {
+      try {
+        const session = await Storage.getPomodoroSessionForToday();
+        setCompletedPomodoros(session?.completed_sessions || 0);
+      } catch (error) {
+        console.error(error);
+      }
     }
+    load();
   }, []);
 
-  // Save completed pomodoros
   useEffect(() => {
-    const today = new Date().toDateString();
-    localStorage.setItem(`pomodoro-${today}`, JSON.stringify({
-      completed: completedPomodoros,
-      date: today,
-    }));
+    Storage.savePomodoroSessionForToday(completedPomodoros)
+      .catch(console.error);
   }, [completedPomodoros]);
+
+  // Précharge tous les fichiers audio au montage du composant
+  useEffect(() => {
+    musicTracks.forEach((track, index) => {
+      const audio = new Audio(track.url);
+      audio.preload = 'auto';
+      audio.loop = true;
+      audioRefs.current.set(index, audio);
+    });
+
+    return () => {
+      // Nettoyage lors du démontage du composant
+      audioRefs.current.forEach(audio => {
+      audio.pause();
+      audio.currentTime = 0;
+      });
+    };
+  }, []);
 
   useEffect(() => {
     if (state === 'running') {
@@ -72,6 +96,18 @@ export default function PomodoroTimer() {
       }
     };
   }, [state]);
+
+  // Gère la lecture/pause de la musique en fonction de l'état du timer et de l'activation
+  useEffect(() => {
+    const audio = audioRefs.current.get(currentTrack);
+    if (audio) {
+      if (musicEnabled && state === 'running') {
+        audio.play().catch(console.error);
+      } else {
+        audio.pause();
+      }
+    }
+  }, [currentTrack, musicEnabled, state]);
 
   const handleTimerComplete = () => {
     setState('idle');
@@ -101,42 +137,35 @@ export default function PomodoroTimer() {
       Notification.requestPermission();
     }
     setState('running');
-    
-    if (musicEnabled && audioRef.current) {
-      audioRef.current.play().catch(console.error);
-    }
   };
 
   const pauseTimer = () => {
     setState('paused');
-    
-    if (audioRef.current) {
-      audioRef.current.pause();
-    }
   };
 
   const resetTimer = () => {
     setState('idle');
     setMode('work');
     setTimeLeft(WORK_TIME);
-    
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
+    const currentAudio = audioRefs.current.get(currentTrack);
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
     }
   };
 
   const toggleMusic = () => {
     setMusicEnabled(!musicEnabled);
-    
-    if (!musicEnabled && audioRef.current && state === 'running') {
-      audioRef.current.play().catch(console.error);
-    } else if (audioRef.current) {
-      audioRef.current.pause();
-    }
   };
 
   const nextTrack = () => {
+    // Pause la piste actuelle avant de changer
+    const currentAudio = audioRefs.current.get(currentTrack);
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+
     const newTrack = (currentTrack + 1) % musicTracks.length;
     setCurrentTrack(newTrack);
   };
@@ -353,13 +382,13 @@ export default function PomodoroTimer() {
             </div>
             
             {/* Hidden audio element */}
-            <audio
+            {/* <audio
               ref={audioRef}
               src={musicTracks[currentTrack].url}
               loop
               preload="none"
               style={{ display: 'none' }}
-            />
+            /> */}
           </Card>
         </motion.div>
 

@@ -3,10 +3,12 @@ import { useState, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { ImageIcon, Upload, X, Edit3 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { Storage } from "@/lib/storage";
+import axios from "axios";
+import useOnlineStatus from "@/hooks/useOnlineStatus";
 
 interface MoodboardItem {
   id: string;
@@ -15,20 +17,15 @@ interface MoodboardItem {
   createdAt: string;
 }
 
-// Placeholder images for demo
-const placeholderImages = [
-  "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=400&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=400&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1500673922987-e212871f6c22?w=400&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1465146344425-f00d5f5c8f07?w=400&h=300&fit=crop",
-  "https://images.unsplash.com/photo-1470813740244-df37b8c1edcb?w=400&h=300&fit=crop",
-];
-
 export default function Moodboard() {
   const { t } = useLanguage();
   const [items, setItems] = useState<MoodboardItem[]>([]);
   const [editingCaption, setEditingCaption] = useState<string | null>(null);
   const [tempCaption, setTempCaption] = useState("");
+
+  // For Unsplash access
+  const UNSPLASH_ACCESS_KEY = import.meta.env.VITE_UNSPLASH_ACCESS_KEY;
+  const isOnline = useOnlineStatus();
 
   // Load items from Storage
   useEffect(() => {
@@ -74,19 +71,25 @@ export default function Moodboard() {
   });
 
   const addPlaceholderImage = async () => {
-    const randomImage = placeholderImages[Math.floor(Math.random() * placeholderImages.length)];
+  try {
+    const response = await axios.get("/api/unsplash");
+    const photoUrl = response.data.photo;
+
     const newItem = await Storage.create('moodboard_items', {
-      src: randomImage,
+      src: photoUrl,
       caption: "",
     });
-    
+
     setItems(prev => [...prev, {
       id: newItem.id,
       src: newItem.src,
       caption: newItem.caption,
       createdAt: newItem.created_at,
     }]);
-  };
+  } catch (error) {
+    console.error("Erreur lors de l'ajout de l'image Unsplash:", error);
+  }
+};
 
   const deleteItem = async (id: string) => {
     await Storage.delete('moodboard_items', id);
@@ -169,8 +172,9 @@ export default function Moodboard() {
                 variant="outline"
                 onClick={addPlaceholderImage}
                 className="rounded-2xl"
+                disabled={!isOnline}
               >
-                + Add Demo Image
+                + Add Demo Image {isOnline ? "" : `(${t('moodboard.offline.warning')})`}
               </Button>
             </div>
           </Card>
@@ -182,7 +186,7 @@ export default function Moodboard() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.4 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6"
           >
             <AnimatePresence>
               {items.map((item, index) => (
@@ -193,6 +197,7 @@ export default function Moodboard() {
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ delay: index * 0.1 }}
                   layout
+                  className="w-full"
                 >
                   <Card className="overflow-hidden bg-card/60 backdrop-blur-sm border-border/50 hover:border-primary/20 transition-all duration-300 group">
                     {/* Image */}
@@ -219,15 +224,16 @@ export default function Moodboard() {
 
                     {/* Caption */}
                     <div className="p-4">
+                      <span className="font-semibold">Inspiration:</span>
                       {editingCaption === item.id ? (
                         <div className="space-y-2">
-                          <Input
+                          <Textarea
                             value={tempCaption}
                             onChange={(e) => setTempCaption(e.target.value)}
                             placeholder={t('moodboard.caption.placeholder')}
-                            className="bg-background/50 border-border/50"
+                            className="bg-background/50 border-border/50 mt-2"
                             onKeyPress={(e) => {
-                              if (e.key === 'Enter') {
+                              if (e.key === 'Enter' && !e.shiftKey) {
                                 updateCaption(item.id, tempCaption);
                               }
                             }}
@@ -256,9 +262,9 @@ export default function Moodboard() {
                           className="min-h-[2rem] flex items-center justify-between group cursor-pointer"
                           onClick={() => startEditingCaption(item.id, item.caption)}
                         >
-                          <p className="text-sm text-muted-foreground flex-1 pr-2">
+                          <div className="text-sm w-full break-words text-muted-foreground flex-1 pr-2">
                             {item.caption || t('moodboard.caption.placeholder')}
-                          </p>
+                          </div>
                           <Edit3 className="w-3 h-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                         </div>
                       )}

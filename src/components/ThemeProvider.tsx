@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { Storage } from "@/lib/storage";
 
 type Theme = "light" | "dark" | "system";
 
 type ThemeProviderProps = {
   children: React.ReactNode;
   defaultTheme?: Theme;
-  storageKey?: string;
 };
 
 type ThemeProviderState = {
@@ -26,26 +26,34 @@ const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
 
 export function ThemeProvider({
   children,
-  defaultTheme = "system",
-  storageKey = "moodspace-theme",
+  defaultTheme = "light",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  );
-  
+  const [theme, setTheme] = useState<Theme>(defaultTheme);
   const [isSystemDarkMode, setIsSystemDarkMode] = useState<boolean>(
     () => window.matchMedia("(prefers-color-scheme: dark)").matches
   );
 
-  // Calculate effective theme
-  const effectiveTheme = theme === "system" 
-    ? (isSystemDarkMode ? "dark" : "light") 
-    : theme;
+  useEffect(() => {
+    // Charge le thème depuis Storage
+    Storage.getValue<Theme>("theme")
+      .then((storedTheme) => {
+        if (storedTheme) {
+          setTheme(storedTheme);
+        } else {
+          setTheme(defaultTheme);
+        }
+      })
+      .catch(console.error);
+  }, [defaultTheme]);
 
+  // Calcul du thème effectif
+  const effectiveTheme: "light" | "dark" =
+    theme === "system" ? (isSystemDarkMode ? "dark" : "light") : theme;
+
+  // Écoute les changements du mode sombre système
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    
     const handleChange = (e: MediaQueryListEvent) => {
       setIsSystemDarkMode(e.matches);
     };
@@ -54,38 +62,36 @@ export function ThemeProvider({
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, []);
 
+  // Applique le thème au DOM
   useEffect(() => {
     const root = window.document.documentElement;
 
     root.classList.remove("light", "dark");
     root.classList.add(effectiveTheme);
 
-    localStorage.setItem(storageKey, theme);
-  }, [theme, effectiveTheme, storageKey]);
+    Storage.setValue("theme", theme).catch(console.error);
+    Storage.updateUserSettings({ theme }).catch(console.error);
+  }, [theme, effectiveTheme]);
 
-  // Load custom theme from localStorage on mount
+  // Charge et applique le thème personnalisé si présent
   useEffect(() => {
-    const customTheme = localStorage.getItem('custom-theme');
-    if (customTheme) {
-      try {
-        const parsedTheme = JSON.parse(customTheme);
-        applyCustomThemeColors(parsedTheme, effectiveTheme);
-      } catch (error) {
-        console.error('Error loading custom theme:', error);
-      }
-    }
+    Storage.getValue<any>("customTheme")
+      .then((customTheme) => {
+        if (customTheme) {
+          applyCustomThemeColors(customTheme, effectiveTheme);
+        }
+      })
+      .catch(console.error);
   }, [effectiveTheme]);
 
   const applyCustomThemeColors = (customTheme: any, mode: "light" | "dark") => {
     const root = document.documentElement;
-    
+
     if (customTheme.colors) {
-      // Apply base colors
       Object.entries(customTheme.colors).forEach(([key, value]) => {
         root.style.setProperty(`--${key}`, value as string);
       });
 
-      // Apply dark variants if available and in dark mode
       if (mode === "dark" && customTheme.darkColors) {
         Object.entries(customTheme.darkColors).forEach(([key, value]) => {
           root.style.setProperty(`--${key}`, value as string);
@@ -99,7 +105,7 @@ export function ThemeProvider({
     effectiveTheme,
     isSystemDarkMode,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme);
+      Storage.setValue("theme", newTheme).catch(console.error);
       setTheme(newTheme);
     },
   };

@@ -19,6 +19,7 @@ import {
   Bug
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Storage } from "@/lib/storage";
 
 export default function Settings() {
   const { theme, effectiveTheme, setTheme } = useTheme();
@@ -26,72 +27,16 @@ export default function Settings() {
   const { animationType, setAnimationType, isAnimationEnabled, setIsAnimationEnabled } = useAnimation();
   const { toast } = useToast();
 
-  const exportData = () => {
-    const allData = {
-      moodboard: JSON.parse(localStorage.getItem('moodspace-moodboard') || '[]'),
-      tasks: {},
-      moods: {},
-      settings: {
-        theme,
-        language,
-      },
-      exportDate: new Date().toISOString(),
-    };
-
-    // Collect all task and mood data by date
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key?.startsWith('tasks-')) {
-        const date = key.replace('tasks-', '');
-        allData.tasks[date] = JSON.parse(localStorage.getItem(key) || '[]');
-      } else if (key?.startsWith('mood-')) {
-        const date = key.replace('mood-', '');
-        allData.moods[date] = JSON.parse(localStorage.getItem(key) || '{}');
-      }
-    }
-
-    const dataStr = JSON.stringify(allData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(dataBlob);
-    
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `moodspace-export-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: "Export successful",
-      description: "Your data has been exported to JSON file",
-    });
-  };
-
-  const clearAllData = () => {
+  const clearAllData = async () => {
     if (window.confirm(t('settings.clear.confirm'))) {
-      // Clear all MoodSpace data
-      const keysToRemove: string[] = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && (
-          key.startsWith('moodspace-') ||
-          key.startsWith('tasks-') ||
-          key.startsWith('mood-')
-        )) {
-          keysToRemove.push(key);
-        }
-      }
-      
-      keysToRemove.forEach(key => localStorage.removeItem(key));
-      
+      await Storage.clearAll();
+
       toast({
         title: "Data cleared",
         description: "All your data has been deleted",
         variant: "destructive",
       });
-      
-      // Refresh the page to reset state
+
       window.location.reload();
     }
   };
@@ -188,7 +133,7 @@ export default function Settings() {
                 onClick={() => setLanguage("en")}
                 className="flex items-center gap-2 h-auto py-4 rounded-2xl"
               >
-                🇬🇧 {t('settings.language.english')}
+                🇺🇸 {t('settings.language.english')}
               </Button>
             </div>
           </Card>
@@ -264,32 +209,6 @@ export default function Settings() {
                 </Button>
               </div>
             )}
-          </Card>
-        </motion.div>
-
-        {/* Data Export */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
-          <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
-            <div className="flex items-center gap-3 mb-3">
-              <Download className="w-5 h-5 text-primary" />
-              <h2 className="text-lg font-medium text-foreground">
-                {t('settings.export.title')}
-              </h2>
-            </div>
-            <p className="text-muted-foreground text-sm mb-4">
-              {t('settings.export.desc')}
-            </p>
-            <Button
-              onClick={exportData}
-              className="w-full rounded-2xl"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              {t('settings.export.button')}
-            </Button>
           </Card>
         </motion.div>
 
