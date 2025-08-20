@@ -59,10 +59,10 @@ export default function AIChatBubble() {
   }, []);
 
   useEffect(() => {
-    if (isOpen) {
-      scrollToBottom();
-    }
-  }, [isOpen]);
+    if (isOpen) {
+      scrollToBottom();
+    }
+  }, [isOpen]);
 
   // Récupère le mood du jour
   const getTodaysMood = async () => {
@@ -103,14 +103,14 @@ export default function AIChatBubble() {
       id: crypto.randomUUID(),
       text: inputValue,
       isUser: true,
-      timestamp: new Date()
+      timestamp: now
     };
 
     setMessages(prev => [...prev, userMessage]);
-    await Storage.saveConversation(userMessage.text, "user");
-
     setInputValue("");
     setIsTyping(true);
+
+    await Storage.saveConversation(userMessage.text, "user");
 
     try {
       const prompt = await buildPrompt(inputValue);

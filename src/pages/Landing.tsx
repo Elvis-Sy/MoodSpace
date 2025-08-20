@@ -98,14 +98,14 @@ export default function Landing() {
         </motion.div>
 
         {/* Feedback Section */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.2 }}
           className="mt-8 text-left"
         >
           <FeedbackSection />
-        </motion.div>
+        </motion.div> */}
 
         {/* Subtitle */}
         <motion.p
