@@ -49,6 +49,22 @@ export const translations = {
     'dashboard.music.title': 'Musique du moment',
     'dashboard.music.placeholder': 'Que écoutes-tu ? Quelle ambiance musicale te correspond...',
     'dashboard.summary.title': 'Ton mood d\'aujourd\'hui ✨',
+    'dashboard.evaluation.title': 'Évaluation de votre humeur',
+    'dashboard.evaluation.subtitle': 'Évaluation directe',
+    'dashboard.evaluation.worst': 'Très mauvais',
+    'dashboard.evaluation.best': 'Excellent',
+    'dashboard.saving': 'Enregistrement...',
+    'dashboard.save': 'Enregistrer mon humeur',
+    'dashboard.personalMessage': 'Message personnel enregistré',
+
+    //Weekly history
+    'history.title': 'Historique de la semaine',
+    'history.subtitle': 'Votre évolution émotionnelle sur les 7 derniers jours',
+    'history.moyenne': 'Moyenne',
+    'history.bestDay': 'Meilleur jour',
+    'history.trend': 'Tendance',
+    'history.mood': 'Humeur',
+    'history.footer': 'Cliquez sur un jour pour voir les détails',
 
     // Tasks
     'tasks.title': 'Mes 5 tâches du jour',
@@ -100,6 +116,9 @@ export const translations = {
     'pomodoro.work': 'Travail',
     'pomodoro.break': 'Pause',
     'pomodoro.completed': 'Session terminée !',
+
+    //Global Footer
+    'global.footer': 'Beta version • Copyright © 2025 MoodSpace • Créé avec ❤️ par Elvis Sylvano',
   },
   en: {
     // Landing
@@ -137,6 +156,22 @@ export const translations = {
     'dashboard.music.title': 'Current Music',
     'dashboard.music.placeholder': 'What are you listening to? What musical vibe fits you...',
     'dashboard.summary.title': 'Your mood today ✨',
+    'dashboard.evaluation.title': 'Mood Evaluation',
+    'dashboard.evaluation.subtitle': 'Direct Rating',
+    'dashboard.evaluation.worst': 'Very Bad',
+    'dashboard.evaluation.best': 'Excellent',
+    'dashboard.saving': 'Saving...',
+    'dashboard.save': 'Save my mood',
+    'dashboard.personalMessage': 'Personal message saved',
+
+    //Weekly history
+    'history.title': 'Weekly History',
+    'history.subtitle': 'Your emotional evolution over the last 7 days',
+    'history.moyenne': 'Average',
+    'history.bestDay': 'Best Day',
+    'history.trend': 'Trend',
+    'history.mood': 'Mood',
+    'history.footer': 'Click on a day to see details',
 
     // Tasks
     'tasks.title': 'My 5 Tasks Today',
@@ -188,6 +223,9 @@ export const translations = {
     'pomodoro.work': 'Work',
     'pomodoro.break': 'Break',
     'pomodoro.completed': 'Session completed!',
+
+    //Global Footer
+    'global.footer': 'Beta version • Copyright © 2025 MoodSpace • Made with ❤️ by Elvis Sylvano',
   },
 };
 

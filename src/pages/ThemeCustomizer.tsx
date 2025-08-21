@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/contexts/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { 
   Palette, 
