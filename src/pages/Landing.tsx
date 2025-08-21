@@ -3,8 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Sparkles, Heart, Palette } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageProvider";
-import { Storage } from "@/lib/storage";
-import FeedbackSection from "@/components/FeedbackSection";
 
 const features = [
   {
@@ -96,16 +94,6 @@ export default function Landing() {
             {t('landing.cta')}
           </Button>
         </motion.div>
-
-        {/* Feedback Section */}
-        {/* <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="mt-8 text-left"
-        >
-          <FeedbackSection />
-        </motion.div> */}
 
         {/* Subtitle */}
         <motion.p
