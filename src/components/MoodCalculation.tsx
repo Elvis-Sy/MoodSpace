@@ -9,22 +9,22 @@ export default function MoodCalculation() {
   const calculationFactors = [
     {
       icon: Star,
-      title: "Évaluation directe",
-      description: "Note donnée par l'utilisateur (1-10)",
+      title: "calculation.factors.title1",
+      description: "calculation.factors.description1",
       weight: "40%",
       color: "text-yellow-500"
     },
     {
       icon: Clock,
-      title: "Fréquence d'utilisation",
-      description: "Régularité des entrées d'humeur",
+      title: "calculation.factors.title2",
+      description: "calculation.factors.description2",
       weight: "25%",
       color: "text-blue-500"
     },
     {
       icon: TrendingUp,
-      title: "Tendance récente",
-      description: "Évolution sur les 7 derniers jours",
+      title: "calculation.factors.title3",
+      description: "calculation.factors.description3",
       weight: "35%",
       color: "text-green-500"
     }
@@ -40,10 +40,10 @@ export default function MoodCalculation() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Calculator className="h-5 w-5 text-primary" />
-            Comment calculons-nous votre note d'humeur ?
+            {t("calculation.title")}
           </CardTitle>
           <CardDescription className="text-muted-foreground">
-            Votre note d'humeur est calculée selon une formule intelligente qui prend en compte plusieurs facteurs
+            {t("calculation.description")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -57,18 +57,18 @@ export default function MoodCalculation() {
             >
               <factor.icon className={`h-5 w-5 mt-0.5 ${factor.color}`} />
               <div className="flex-1">
-                <h4 className="font-medium text-foreground">{factor.title}</h4>
-                <p className="text-sm text-muted-foreground">{factor.description}</p>
-                <span className="text-xs font-medium text-primary">Poids: {factor.weight}</span>
+                <h4 className="font-medium text-foreground">{t(factor.title)}</h4>
+                <p className="text-sm text-muted-foreground">{t(factor.description)}</p>
+                <span className="text-xs font-medium text-primary">{t('calculation.weight')}: {factor.weight}</span>
               </div>
             </motion.div>
           ))}
           
           <div className="mt-6 p-4 rounded-lg bg-primary/10 border border-primary/20">
-            <h4 className="font-medium text-foreground mb-2">Formule de calcul :</h4>
+            <h4 className="font-medium text-foreground mb-2">{t('calculation.formula')} :</h4>
             <p className="text-sm text-muted-foreground">
               <code className="bg-muted/50 px-2 py-1 rounded text-xs text-foreground/90">
-                Score = (Note × 0.4) + (Fréquence × 0.25) + (Tendance × 0.35)
+                {t("calculation.score")}
               </code>
             </p>
           </div>
