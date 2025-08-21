@@ -87,8 +87,10 @@ export const translations = {
     'tasks.empty.title': 'Aucune tâche pour aujourd\'hui',
     'tasks.empty.desc': 'Commencez par ajouter votre première tâche de la journée',
     'tasks.completed.title': 'Bravo ! Toutes vos tâches sont terminées !',
-    'tasks.completed.desc': 'Prenez un moment pour célébrer cette réussite ✨',
+    'tasks.completed.desc': 'Prenez un moment pour célébrer cette réussite',
     'tasks.progress': 'Progression du jour',
+    'tasks.label': 'tâche',
+    'tasks.left': 'restante',
 
     // Moodboard
     'moodboard.title': 'Mon Moodboard',
@@ -227,8 +229,10 @@ export const translations = {
     'tasks.empty.title': 'No tasks for today',
     'tasks.empty.desc': 'Start by adding your first task of the day',
     'tasks.completed.title': 'Congrats! All your tasks are completed!',
-    'tasks.completed.desc': 'Take a moment to celebrate this achievement ✨',
+    'tasks.completed.desc': 'Take a moment to celebrate this achievement',
     'tasks.progress': 'Daily Progress',
+    'tasks.label': 'task',
+    'tasks.left': 'remaining',
 
     // Moodboard
     'moodboard.title': 'My Moodboard',
