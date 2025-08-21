@@ -26,7 +26,7 @@ const emotionMoods = [
 ];
 
 export default function Dashboard() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const [dailyMessage, setDailyMessage] = useState("");
   const [selectedWeather, setSelectedWeather] = useState("");
@@ -129,7 +129,7 @@ export default function Dashboard() {
             {t('dashboard.greeting')}
           </h1>
           <p className="text-muted-foreground">
-            {new Date().toLocaleDateString("fr-FR", { 
+            {new Date().toLocaleDateString(language, { 
               weekday: "long", 
               year: "numeric", 
               month: "long", 
@@ -179,14 +179,14 @@ export default function Dashboard() {
             </div>
             <div className="mt-10">
               <h3 className="text-lg font-medium text-foreground mb-6">
-                Évaluation de votre humeur
+                {t('dashboard.evaluation.title')}
               </h3>
               
               {/* Direct Rating */}
               <div className="space-y-4 mb-6">
                 <div className="flex items-center justify-between">
                   <Label className="text-sm font-medium text-foreground">
-                    Évaluation directe (1-10)
+                    {t('dashboard.evaluation.subtitle')} (1-10)
                   </Label>
                   <div className="flex items-center gap-2">
                     <Star className="h-4 w-4 text-yellow-500" />
@@ -204,8 +204,8 @@ export default function Dashboard() {
                   className="w-full"
                 />
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Très mauvais</span>
-                  <span>Excellent</span>
+                  <span>{t('dashboard.evaluation.worst')}</span>
+                  <span>{t('dashboard.evaluation.best')}</span>
                 </div>
               </div>
 
@@ -255,7 +255,7 @@ export default function Dashboard() {
               disabled={isLoading || !selectedWeather || !selectedEmotion}
               className="w-full mt-6"
             >
-              {isLoading ? "Enregistrement..." : "Enregistrer mon humeur"}
+              {isLoading ? t('dashboard.saving') : t('dashboard.save')}
             </Button>
           </Card>
 
@@ -283,7 +283,7 @@ export default function Dashboard() {
                   <p>🎵 {t('dashboard.music.title')} - {t('dashboard.music.placeholder').toLowerCase()}</p>
                 )}
                 {dailyMessage && (
-                  <p>💝 Message personnel enregistré</p>
+                  <p className="mt-2">💝 {t('dashboard.personalMessage')}</p>
                 )}
               </div>
             </Card>
@@ -309,6 +309,16 @@ export default function Dashboard() {
         >
           <MoodCalculation />
         </motion.div>
+
+        {/* Footer */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="mt-6 text-sm text-muted-foreground text-center"
+        >
+          {t('global.footer')}
+        </motion.p>
       </motion.div>
       <AIChatBubble />
     </div>

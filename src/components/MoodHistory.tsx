@@ -8,12 +8,16 @@ import { Calendar, TrendingUp } from "lucide-react";
 // const mockWeekData = (await Storage.getMoodDataForLast7Days());
 
 const CustomTooltip = ({ active, payload, label }: any) => {
+  const { t, language } = useLanguage();
   if (active && payload && payload.length) {
+    const today = new Date();
+    const dayToFormat = new Date(today.setDate(today.getDate() - (today.getDay() - label + 7) % 7));
+    const formattedDay = dayToFormat.toLocaleDateString(language, { weekday: 'long' });
     return (
       <div className="bg-card border border-border rounded-lg p-3 shadow-lg">
-        <p className="text-foreground font-medium">{`${label}`}</p>
+        <p className="text-foreground font-medium">{formattedDay}</p>
         <p className="text-primary">
-          {`Humeur : ${payload[0].value}/10`}
+          {`${t('history.mood')} : ${payload[0].value}/10`}
         </p>
       </div>
     );
@@ -22,7 +26,20 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 };
 
 export default function MoodHistory({data}) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const dayMap = {"dim.": 0, "lun.": 1, "mar.": 2, "mer.": 3, "jeu.": 4, "ven.": 5, "sam.": 6};
+
+  const transformedData = data.map(d => ({
+    ...d,
+    day: dayMap[d.day] // Convertit le nom du jour en un index
+  }));
+
+  const formatDay = (dayIndex) => {
+    const today = new Date();
+    const formattedDate = new Date(today.setDate(today.getDate() - (today.getDay() - dayIndex + 7) % 7));
+
+    return formattedDate.toLocaleDateString(language, { weekday: 'short' });
+  };
   
   const calculateOverallMoodScoreFromMock = (data) => {
     if (!data || data.length === 0) {
@@ -58,13 +75,29 @@ export default function MoodHistory({data}) {
     const todayIndex = 6; 
     if (todayIndex < 1) return 'unknown';
 
-    const moodToday = data[todayIndex]?.mood;
-    const moodYesterday = data[todayIndex - 1]?.mood;
+    const moodToday = transformedData[todayIndex]?.mood;
+    const moodYesterday = transformedData[todayIndex - 1]?.mood;
 
     if (moodToday > moodYesterday) return 'Positive';
     if (moodToday < moodYesterday) return 'Negative';
     return 'Neutral';
   }
+
+  const getBestDay = () => {
+
+    const bestDayEntry = data.find(d => d.mood === Math.max(...data.map(d => d.mood)));
+
+    if (bestDayEntry && dayMap.hasOwnProperty(bestDayEntry.day)) {
+      const dayIndex = dayMap[bestDayEntry.day];
+      
+      const today = new Date();
+      const bestDayDate = new Date(today.setDate(today.getDate() - (today.getDay() - dayIndex + 7) % 7));
+
+      return bestDayDate.toLocaleDateString(language, { weekday: 'short' });
+    }
+    
+    return "-";
+  };
 
   return (
     <motion.div
@@ -78,11 +111,11 @@ export default function MoodHistory({data}) {
           <div className="flex items-center justify-center gap-2 mb-2">
             <Calendar className="w-5 h-5 text-primary" />
             <CardTitle className="text-2xl font-light text-foreground">
-              Historique de la semaine
+              {t('history.title')}
             </CardTitle>
           </div>
           <p className="text-muted-foreground">
-            Votre évolution émotionnelle des 7 derniers jours
+            {t('history.subtitle')}
           </p>
         </CardHeader>
         <CardContent>
@@ -90,20 +123,20 @@ export default function MoodHistory({data}) {
             <div className="text-center p-4 rounded-2xl bg-primary/10">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <TrendingUp className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-foreground">Moyenne</span>
+                <span className="text-sm font-medium text-foreground">{t('history.moyenne')}</span>
               </div>
               <p className="text-2xl font-bold text-primary">
-                {calculateOverallMoodScoreFromMock(data)}/10
+                {calculateOverallMoodScoreFromMock(transformedData)}/10
               </p>
             </div>
             <div className="text-center p-4 rounded-2xl bg-accent/10">
-              <span className="text-sm font-medium text-foreground block mb-2">Meilleur jour</span>
+              <span className="text-sm font-medium text-foreground block mb-2">{t('history.bestDay')}</span>
               <p className="text-2xl font-bold text-accent">
-                {data.find(d => d.mood === Math.max(...data.map(d => d.mood)))?.day}
+                {getBestDay()}
               </p>
             </div>
             <div className="text-center p-4 rounded-2xl bg-secondary/10">
-              <span className="text-sm font-medium text-foreground block mb-2">Tendance</span>
+              <span className="text-sm font-medium text-foreground block mb-2">{t('history.trend')}</span>
               <p className="text-2xl font-bold text-secondary-foreground">
                 📈 {tendanceMood()}
               </p>
@@ -112,10 +145,11 @@ export default function MoodHistory({data}) {
           
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={data}>
+              <LineChart data={transformedData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                 <XAxis 
                   dataKey="day" 
+                  tickFormatter={formatDay}
                   stroke="hsl(var(--muted-foreground))"
                   fontSize={12}
                 />
@@ -138,7 +172,7 @@ export default function MoodHistory({data}) {
           </div>
           
           <p className="text-center text-sm text-muted-foreground mt-4">
-            Cliquez sur les points pour voir les détails de chaque journée
+            {t('history.footer')}
           </p>
         </CardContent>
       </Card>
