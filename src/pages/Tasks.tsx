@@ -278,6 +278,16 @@ export default function Tasks() {
             </Card>
           </motion.div>
         )}
+
+        {/* Footer */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="mt-6 text-sm text-muted-foreground text-center"
+        >
+          {t('global.footer')}
+        </motion.p>
       </motion.div>
     </div>
   );
