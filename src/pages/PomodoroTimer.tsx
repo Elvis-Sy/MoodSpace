@@ -22,7 +22,6 @@ export default function PomodoroTimer() {
   const [currentTrack, setCurrentTrack] = useState(0);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   
-  // Utilisez un useRef pour stocker tous les éléments audio
   const audioRefs = useRef<Map<number, HTMLAudioElement>>(new Map());
 
   const musicTracks = [
@@ -36,7 +35,6 @@ export default function PomodoroTimer() {
     
   ];
 
-  // Load saved state
   useEffect(() => {
     async function load() {
       try {
@@ -121,7 +119,6 @@ export default function PomodoroTimer() {
       setTimeLeft(WORK_TIME);
     }
 
-    // Play notification sound (browser notification)
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification('Pomodoro Timer', {
         body: mode === 'work' 
@@ -339,7 +336,7 @@ export default function PomodoroTimer() {
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
                 <Music className="w-5 h-5 text-primary" />
-                Musique d'ambiance
+                {t('pomodoro.music.title')}
               </h3>
               <Button
                 variant="ghost"
@@ -357,7 +354,7 @@ export default function PomodoroTimer() {
             
             <div className="space-y-3">
               <div className="text-sm text-muted-foreground">
-                Piste: {musicTracks[currentTrack].name}
+                {t('pomodoro.music.track')}: {musicTracks[currentTrack].name}
               </div>
               
               <div className="flex gap-2">
@@ -368,7 +365,7 @@ export default function PomodoroTimer() {
                   className="rounded-2xl flex-1"
                   disabled={!musicEnabled}
                 >
-                  Piste suivante
+                  {t('pomodoro.music.next')}
                 </Button>
                 <Button
                   variant={musicEnabled ? "default" : "outline"}
@@ -381,14 +378,6 @@ export default function PomodoroTimer() {
               </div>
             </div>
             
-            {/* Hidden audio element */}
-            {/* <audio
-              ref={audioRef}
-              src={musicTracks[currentTrack].url}
-              loop
-              preload="none"
-              style={{ display: 'none' }}
-            /> */}
           </Card>
         </motion.div>
 
@@ -400,7 +389,7 @@ export default function PomodoroTimer() {
         >
           <Card className="p-6 bg-primary/5 border-primary/20 text-center">
             <h3 className="text-lg font-medium text-foreground mb-2">
-              Pomodoros Today
+              {t('pomodoro.today')}
             </h3>
             <div className="flex items-center justify-center gap-1">
               {Array.from({ length: Math.max(completedPomodoros, 1) }).map((_, i) => (
@@ -416,7 +405,7 @@ export default function PomodoroTimer() {
               ))}
             </div>
             <p className="text-sm text-muted-foreground mt-2">
-              {completedPomodoros} completed today
+              {completedPomodoros} {t('pomodoro.completedNumber')}
             </p>
           </Card>
         </motion.div>
