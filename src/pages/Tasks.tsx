@@ -15,7 +15,7 @@ interface Task {
 }
 
 export default function Tasks() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [newTask, setNewTask] = useState("");
 
@@ -36,7 +36,7 @@ export default function Tasks() {
   }, []);
 
   const addTask = async () => {
-    if (newTask.trim() && tasks.length < 5) { // Increased limit to 5
+    if (newTask.trim() && tasks.length < 5) { 
       const today = new Date().toISOString().split('T')[0];
       const task: Task = {
         id: crypto.randomUUID(),
@@ -128,7 +128,7 @@ export default function Tasks() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground mt-2">
-                {5 - tasks.length} tâche{5 - tasks.length > 1 ? 's' : ''} restante{5 - tasks.length > 1 ? 's' : ''}
+                {5 - tasks.length} {t('tasks.label')}{5 - tasks.length > 1 ? 's' : ''} {t('tasks.left')}{5 - tasks.length > 1 && language == 'fr' ? 's' : ''}
               </p>
             </Card>
           </motion.div>
@@ -218,10 +218,10 @@ export default function Tasks() {
               <Plus className="w-8 h-8 text-primary" />
             </div>
             <h3 className="text-lg font-medium text-foreground mb-2">
-              Aucune tâche pour aujourd'hui
+              {t('tasks.empty.title')}
             </h3>
             <p className="text-muted-foreground text-sm">
-              Commencez par ajouter votre première tâche de la journée
+              {t('tasks.empty.desc')}
             </p>
           </motion.div>
         )}
@@ -241,10 +241,10 @@ export default function Tasks() {
               🎉
             </motion.div>
             <h3 className="text-xl font-medium text-foreground mb-2">
-              Bravo ! Toutes vos tâches sont terminées !
+              {t('tasks.completed.title')}
             </h3>
             <p className="text-muted-foreground">
-              Prenez un moment pour célébrer cette réussite ✨
+              {t('tasks.completed.desc')} ✨
             </p>
           </motion.div>
         )}
@@ -259,7 +259,7 @@ export default function Tasks() {
             <Card className="p-4 bg-primary/5 border-primary/20">
               <div className="flex items-center justify-between text-sm">
                 <span className="text-foreground">
-                  Progression du jour
+                  {t('tasks.progress')}
                 </span>
                 <span className="text-primary font-medium">
                   {tasks.filter(t => t.completed).length} / {tasks.length}
@@ -278,6 +278,16 @@ export default function Tasks() {
             </Card>
           </motion.div>
         )}
+
+        {/* Footer */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="mt-6 text-sm text-muted-foreground text-center"
+        >
+          {t('global.footer')}
+        </motion.p>
       </motion.div>
     </div>
   );
