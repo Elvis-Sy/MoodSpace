@@ -151,6 +151,11 @@ export const translations = {
     'pomodoro.work': 'Travail',
     'pomodoro.break': 'Pause',
     'pomodoro.completed': 'Session terminée !',
+    'pomodoro.music.title': 'Musique d\'ambiance',
+    'pomodoro.music.track': 'Piste',
+    'pomodoro.music.next': 'Piste suivante',
+    'pomodoro.today': 'Pomodoros du jour',
+    'pomodoro.completedNumber': 'terminé aujourd\'hui',
 
     //Global Footer
     'global.footer': 'Beta version • Copyright © 2025 MoodSpace • Créé avec ❤️ par Elvis Sylvano',
@@ -293,6 +298,11 @@ export const translations = {
     'pomodoro.work': 'Work',
     'pomodoro.break': 'Break',
     'pomodoro.completed': 'Session completed!',
+    'pomodoro.music.title': 'Ambient Music',
+    'pomodoro.music.track': 'Track',
+    'pomodoro.music.next': 'Next Track',
+    'pomodoro.today': 'Pomodoros Today',
+    'pomodoro.completedNumber': 'completed today',
 
     //Global Footer
     'global.footer': 'Beta version • Copyright © 2025 MoodSpace • Made with ❤️ by Elvis Sylvano',
