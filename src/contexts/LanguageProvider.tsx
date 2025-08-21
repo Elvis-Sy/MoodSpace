@@ -103,6 +103,26 @@ export const translations = {
 
     //Card Aesthetic
     'cards.exported.last': 'Dernières cartes exportées',
+    'cards.title': 'Cartes esthétiques',
+    'cards.subtitle': 'Créez de magnifiques cartes personnalisées à partager ou imprimer',
+    'cards.content': 'Contenu de la carte',
+    'cards.content.title': 'Titre principal',
+    'cards.content.subtitle': 'Sous-titre',
+    'cards.content.message': 'Citation ou message',
+    'cards.content.style': 'Style de la carte',
+    'cards.content.background': 'Arrière-plan',
+    'cards.content.textColor': 'Couleur du texte',
+    'cards.content.shape': 'Forme décorative',
+    'cards.export': 'Exporter',
+    'cards.preview': 'Aperçu de la carte',
+    'cards.mockup.title': 'Mon mood du jour',
+    'cards.mockup.subtitle': 'Créé avec MoodSpace',
+    'cards.mockup.message': 'La beauté commence au moment où vous décidez d\'être vous-même.',
+    'cards.toast.success.title': 'Carte exportée !',
+    'cards.toast.success.description1': 'Votre carte a été exportée en PNG.',
+    'cards.toast.success.description2': 'Votre carte a été exportée en PDF.',
+    'cards.toast.error.title': 'Erreur',
+    'cards.toast.error.description': 'Impossible d\'exporter la carte',
 
     // Settings
     'settings.title': 'Paramètres',
@@ -223,6 +243,26 @@ export const translations = {
 
     //Card Aesthetic
     'cards.exported.last': 'Last exported cards',
+    'cards.title': 'Aesthetic Cards',
+    'cards.subtitle': 'Create beautiful custom cards to share or print',
+    'cards.content': 'Card content',
+    'cards.content.title': 'Main title',
+    'cards.content.subtitle': 'Subtitle',
+    'cards.content.message': 'Quote or message',
+    'cards.content.style': 'Card style',
+    'cards.content.background': 'Background',
+    'cards.content.textColor': 'Text color',
+    'cards.content.shape': 'Decorative shape',
+    'cards.export': 'Export',
+    'cards.preview': 'Card preview',
+    'cards.mockup.title': 'My mood today',
+    'cards.mockup.subtitle': 'Created with MoodSpace',
+    'cards.mockup.message': 'Beauty begins the moment you decide to be yourself.',
+    'cards.toast.success.title': 'Card exported !',
+    'cards.toast.success.description1': 'Your card has been exported as PNG.',
+    'cards.toast.success.description2': 'You card has been exported as PDF.',
+    'cards.toast.error.title': 'Error',
+    'cards.toast.error.description': 'Impossible to export the card',
 
     // Settings
     'settings.title': 'Settings',
