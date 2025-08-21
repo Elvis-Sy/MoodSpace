@@ -66,6 +66,19 @@ export const translations = {
     'history.mood': 'Humeur',
     'history.footer': 'Cliquez sur un jour pour voir les détails',
 
+    //Mood calculation
+    'calculation.title': 'Comment calculons-nous votre note d\'humeur ?',
+    'calculation.description': 'Votre note d\'humeur est calculée selon une formule intelligente qui prend en compte plusieurs facteurs',
+    'calculation.score': 'Score = (Note × 0.4) + (Fréquence × 0.25) + (Tendance × 0.35)',
+    'calculation.factors.title1': 'Évaluation directe',
+    'calculation.factors.title2': 'Fréquence d\'utilisation',
+    'calculation.factors.title3': 'Tendance récente',
+    'calculation.factors.description1': 'Note donnée par l\'utilisateur (1-10)',
+    'calculation.factors.description2': 'Régularité des entrées d\'humeur',
+    'calculation.factors.description3': 'Évolution sur les 7 derniers jours',
+    'calculation.weight': 'Poids',
+    'calculation.formula': 'Formule de calcul',
+
     // Tasks
     'tasks.title': 'Mes 5 tâches du jour',
     'tasks.subtitle': 'Concentrez-vous sur l\'essentiel, une tâche à la fois',
@@ -172,6 +185,19 @@ export const translations = {
     'history.trend': 'Trend',
     'history.mood': 'Mood',
     'history.footer': 'Click on a day to see details',
+
+    //Mood calculation
+    'calculation.title': 'How do we calculate your mood score?',
+    'calculation.description': 'Your mood score is calculated using an intelligent formula that takes into account several factors',
+    'calculation.score': 'Score = (Rating × 0.4) + (Frequency × 0.25) + (Trend × 0.35)',
+    'calculation.factors.title1': 'Direct Rating',
+    'calculation.factors.title2': 'Usage Frequency',
+    'calculation.factors.title3': 'Recent Trend',
+    'calculation.factors.description1': 'Rating given by the user (1-10)',
+    'calculation.factors.description2': 'Regularity of mood entries',
+    'calculation.factors.description3': 'Evolution over the last 7 days',
+    'calculation.weight': 'Weight',
+    'calculation.formula': 'Calculation Formula',
 
     // Tasks
     'tasks.title': 'My 5 Tasks Today',
