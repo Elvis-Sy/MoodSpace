@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageProvider";
-import { useTheme } from "@/components/ThemeProvider";
 import { 
   Download, 
   ImageIcon, 
@@ -36,14 +35,13 @@ type HistoricalCardData = CardData & { id: string };
 
 export default function AestheticCards() {
   const { t } = useLanguage();
-  const { theme } = useTheme();
   const { toast } = useToast();
   const cardRef = useRef<HTMLDivElement>(null);
 
   const [cardData, setCardData] = useState<CardData>({
-    title: "Mon mood du jour",
-    subtitle: "Créé avec MoodSpace",
-    message: "La beauté commence au moment où vous décidez d'être vous-même.",
+    title: t('cards.mockup.title'),
+    subtitle: t('cards.mockup.subtitle'),
+    message: t('cards.mockup.message'),
     backgroundColor: "from-pink-200 to-purple-300",
     textColor: "text-gray-800",
     shape: "heart"
@@ -119,13 +117,13 @@ export default function AestheticCards() {
       }
 
       toast({
-        title: "Carte exportée !",
-        description: "Votre carte a été sauvegardée en PNG",
+        title: t('cards.toast.success.title'),
+        description: t('cards.toast.success.description1'),
       });
     } catch (error) {
       toast({
-        title: "Erreur",
-        description: "Impossible d'exporter la carte",
+        title: t('cards.toast.error.title'),
+        description: t('cards.toast.error.description'),
         variant: "destructive",
       });
     }
@@ -161,13 +159,13 @@ export default function AestheticCards() {
       }
 
       toast({
-        title: "Carte exportée !",
-        description: "Votre carte a été sauvegardée en PDF",
+        title: t('cards.toast.success.title'),
+        description: t('cards.toast.success.description2'),
       });
     } catch (error) {
       toast({
-        title: "Erreur",
-        description: "Impossible d'exporter la carte",
+        title: t('cards.toast.error.title'),
+        description: t('cards.toast.error.description'),
         variant: "destructive",
       });
     }
@@ -250,10 +248,10 @@ export default function AestheticCards() {
         >
           <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans flex items-center justify-center gap-2">
             <Sparkles className="w-8 h-8 text-primary" />
-            Cartes Esthétiques
+            {t('cards.title')}
           </h1>
           <p className="text-muted-foreground">
-            Créez de magnifiques cartes personnalisées à partager ou imprimer
+            {t('cards.subtitle')}
           </p>
         </motion.div>
 
@@ -268,13 +266,13 @@ export default function AestheticCards() {
             <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
               <h2 className="text-xl font-medium text-foreground mb-4 flex items-center gap-2">
                 <Type className="w-5 h-5 text-primary" />
-                Contenu de la carte
+                {t('cards.content')}
               </h2>
               
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                    Titre principal
+                    {t('cards.content.title')}
                   </label>
                   <Input
                     value={cardData.title}
@@ -286,7 +284,7 @@ export default function AestheticCards() {
 
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                    Sous-titre
+                    {t('cards.content.subtitle')}
                   </label>
                   <Input
                     value={cardData.subtitle}
@@ -298,7 +296,7 @@ export default function AestheticCards() {
 
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                    Citation ou message
+                    {t('cards.content.message')}
                   </label>
                   <Textarea
                     value={cardData.message}
@@ -313,13 +311,13 @@ export default function AestheticCards() {
             <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
               <h2 className="text-xl font-medium text-foreground mb-4 flex items-center gap-2">
                 <Palette className="w-5 h-5 text-primary" />
-                Style de la carte
+                {t('cards.content.style')}
               </h2>
               
               <div className="space-y-4">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-3 block">
-                    Arrière-plan
+                    {t('cards.content.background')}
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {gradients.map((gradient) => {
@@ -346,7 +344,7 @@ export default function AestheticCards() {
 
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-3 block">
-                    Couleur du texte
+                    {t('cards.content.textColor')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {textColors.map((color) => (
@@ -364,7 +362,7 @@ export default function AestheticCards() {
 
                 <div>
                   <label className="text-sm font-medium text-muted-foreground mb-3 block">
-                    Forme décorative
+                    {t('cards.content.shape')}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
                     {shapes.map((shape) => {
@@ -389,7 +387,7 @@ export default function AestheticCards() {
             <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
               <h2 className="text-xl font-medium text-foreground mb-4 flex items-center gap-2">
                 <Download className="w-5 h-5 text-primary" />
-                Exporter
+                {t('cards.export')}
               </h2>
               
               <div className="grid grid-cols-2 gap-3">
@@ -414,7 +412,7 @@ export default function AestheticCards() {
           >
             <Card className="p-6 bg-card/60 backdrop-blur-sm border-border/50">
               <h2 className="text-xl font-medium text-foreground mb-4">
-                Aperçu de votre carte
+                {t('cards.preview')}
               </h2>
               
               <div className="flex justify-center">
@@ -463,6 +461,16 @@ export default function AestheticCards() {
             </div>
           </motion.div>
         </div>
+
+        {/* Footer */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="mt-6 text-sm text-muted-foreground text-center"
+        >
+          {t('global.footer')}
+        </motion.p>
       </motion.div>
     </div>
   );

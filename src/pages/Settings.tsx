@@ -2,21 +2,23 @@ import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/contexts/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { useAnimation } from "@/contexts/AnimationProvider";
 import { 
   Monitor, 
   Moon, 
-  Sun, 
-  Download, 
+  Sun,  
   Trash2, 
   Globe,
   Palette,
   Sparkles,
   Snowflake,
   Circle,
-  Bug
+  Bug,
+  Linkedin,
+  Mail,
+  Phone
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Storage } from "@/lib/storage";
@@ -32,8 +34,8 @@ export default function Settings() {
       await Storage.clearAll();
 
       toast({
-        title: "Data cleared",
-        description: "All your data has been deleted",
+        title: t('settings.toast.cleared'),
+        description: t('settings.toast.desc'),
         variant: "destructive",
       });
 
@@ -96,12 +98,12 @@ export default function Settings() {
                 className="flex items-center gap-2 h-auto py-4 rounded-2xl"
               >
                 <Monitor className="w-5 h-5" />
-                Système
+                {t('settings.theme.system')}
               </Button>
             </div>
             {theme === "system" && (
               <div className="mt-3 text-sm text-muted-foreground text-center">
-                Mode actuel : {effectiveTheme === "dark" ? "Sombre" : "Clair"}
+                {t('settings.mode')} : {effectiveTheme === "dark" ? t('settings.theme.dark') : t('settings.theme.light')}
               </div>
             )}
           </Card>
@@ -149,12 +151,12 @@ export default function Settings() {
             <div className="flex items-center gap-3 mb-4">
               <Sparkles className="w-5 h-5 text-primary" />
               <h2 className="text-lg font-medium text-foreground">
-                Animations de fond
+                {t('settings.animation.title')}
               </h2>
             </div>
             
             <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-medium text-foreground">Activer les animations</span>
+              <span className="text-sm font-medium text-foreground">{t('settings.animation.enable')}</span>
               <Switch
                 checked={isAnimationEnabled}
                 onCheckedChange={setIsAnimationEnabled}
@@ -164,7 +166,7 @@ export default function Settings() {
             {isAnimationEnabled && (
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground mb-3">
-                  Choisissez le type d'animation de fond
+                  {t('settings.animation.choose')}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <Button
@@ -173,7 +175,7 @@ export default function Settings() {
                     className="flex items-center gap-2 h-auto py-3 rounded-2xl"
                   >
                     <Circle className="w-4 h-4" />
-                    Bulles
+                    {t('settings.animation.bubble')}
                   </Button>
                   <Button
                     variant={animationType === "snow" ? "default" : "outline"}
@@ -181,7 +183,7 @@ export default function Settings() {
                     className="flex items-center gap-2 h-auto py-3 rounded-2xl"
                   >
                     <Snowflake className="w-4 h-4" />
-                    Neige
+                    {t('settings.animation.snow')}
                   </Button>
                   <Button
                     variant={animationType === "particles" ? "default" : "outline"}
@@ -189,7 +191,7 @@ export default function Settings() {
                     className="flex items-center gap-2 h-auto py-3 rounded-2xl"
                   >
                     <Sparkles className="w-4 h-4" />
-                    Particules
+                    {t('settings.animation.particle')}
                   </Button>
                   <Button
                     variant={animationType === "fireflies" ? "default" : "outline"}
@@ -197,7 +199,7 @@ export default function Settings() {
                     className="flex items-center gap-2 h-auto py-3 rounded-2xl"
                   >
                     <Bug className="w-4 h-4" />
-                    Lucioles
+                    {t('settings.animation.firefly')}
                   </Button>
                 </div>
                 <Button
@@ -205,7 +207,7 @@ export default function Settings() {
                   onClick={() => setAnimationType("none")}
                   className="w-full h-auto py-3 rounded-2xl"
                 >
-                  Aucune animation
+                  {t('settings.animation.none')}
                 </Button>
               </div>
             )}
@@ -256,9 +258,30 @@ export default function Settings() {
               }
             </p>
             <div className="flex items-center justify-center gap-4 mt-4 text-xs text-muted-foreground">
-              <span>✅ Hors ligne</span>
-              <span>🔒 Privé</span>
+              <span>✅ {t('settings.offline')}</span>
+              <span>🔒 {t('settings.private')}</span>
               <span>🎨 Open Source</span>
+            </div>
+            <div className="text-foreground mt-8 text-sm">
+              <p>{t('setting.personal.message')}</p>
+              <div className="mt-6 flex items-center justify-between px-0 md:px-6">
+                <ul className="flex flex-col gap-4 font-semibold text-muted-foreground">
+                  <li>
+                    <a href="www.linkedin.com/in/elvis-sylvano" className="flex text-xs md:text-sm w-fit items-center gap-2">
+                      <Linkedin size={20}/> Elvis Sylvano
+                    </a>
+                  </li>
+                  <li>
+                    <a href="mailto:elvissy04@gmail.com" className="flex text-xs md:text-sm w-fit items-center gap-2">
+                      <Mail size={20}/> elvissy04@gmail.com
+                    </a>
+                  </li>
+                  <li className="flex text-xs md:text-sm w-fit items-center gap-2">
+                      <Phone size={20}/> +261 34 67 658 16
+                  </li>
+                </ul>
+                <img src="/logo.png" alt="logo" width="40%"/>
+              </div>
             </div>
           </Card>
         </motion.div>

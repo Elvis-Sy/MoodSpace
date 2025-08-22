@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useTheme } from "@/components/ThemeProvider";
+import { useTheme } from "@/contexts/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { 
   Palette, 
@@ -43,7 +43,7 @@ interface CustomTheme {
 }
 
 export default function ThemeCustomizer() {
-  const { theme, effectiveTheme, setTheme } = useTheme();
+  const { effectiveTheme } = useTheme();
   const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedCustomTheme, setSelectedCustomTheme] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export default function ThemeCustomizer() {
     {
       id: "kawaii",
       name: "Kawaii Princess",
-      description: "Doux et mignon pour les amoureux du rose",
+      description: "custom.theme1",
       icon: Heart,
       colors: {
         primary: "330 80% 70%",
@@ -85,7 +85,7 @@ export default function ThemeCustomizer() {
     {
       id: "robot",
       name: "Cyber Robot",
-      description: "Futuriste et technologique",
+      description: "custom.theme2",
       icon: Zap,
       colors: {
         primary: "200 100% 70%",
@@ -107,7 +107,7 @@ export default function ThemeCustomizer() {
     {
       id: "gaming",
       name: "Gaming Beast",
-      description: "Pour les vrais gamers",
+      description: "custom.theme3",
       icon: Gamepad2,
       colors: {
         primary: "120 80% 60%",
@@ -129,7 +129,7 @@ export default function ThemeCustomizer() {
     {
       id: "nature",
       name: "Nature Zen",
-      description: "Inspiré par la nature",
+      description: "custom.theme4",
       icon: Flower,
       colors: {
         primary: "120 40% 50%",
@@ -151,7 +151,7 @@ export default function ThemeCustomizer() {
     {
       id: "galaxy",
       name: "Galaxy Dreams",
-      description: "Mystique et cosmique",
+      description: "custom.theme5",
       icon: Star,
       colors: {
         primary: "260 70% 70%",
@@ -173,7 +173,7 @@ export default function ThemeCustomizer() {
     {
       id: "sunset",
       name: "Sunset Vibes",
-      description: "Chaleureux comme un coucher de soleil",
+      description: "custom.theme6",
       icon: Sun,
       colors: {
         primary: "25 95% 60%",
@@ -195,7 +195,7 @@ export default function ThemeCustomizer() {
     {
       id: "magic",
       name: "Magic Sparkle",
-      description: "Magique et étincelant",
+      description: "custom.theme7",
       icon: Wand2,
       colors: {
         primary: "290 70% 65%",
@@ -217,7 +217,7 @@ export default function ThemeCustomizer() {
     {
       id: "ocean",
       name: "Ocean Depths",
-      description: "Profond et apaisant comme l'océan",
+      description: "custom.theme8",
       icon: Moon,
       colors: {
         primary: "200 80% 55%",
@@ -258,7 +258,7 @@ export default function ThemeCustomizer() {
       await Storage.updateUserSettings({ custom_theme: filterTheme });
       setSelectedCustomTheme(customTheme.id);
       toast({
-        title: `Thème ${customTheme.name} activé !`,
+        title: `Theme ${customTheme.name} ${t('custom.toast.activated')}!`,
         description: `${customTheme.description} (Mode ${effectiveTheme === "dark" ? "sombre" : "clair"})`,
       });
     } catch (error) {
@@ -290,8 +290,8 @@ export default function ThemeCustomizer() {
       await Storage.updateUserSettings({ custom_theme: undefined });
       setSelectedCustomTheme(null);
       toast({
-        title: "Thème par défaut restauré",
-        description: "Retour aux couleurs originales de MoodSpace",
+        title: t('custom.toast.success.title'),
+        description: t('custom.toast.success.desc'),
       });
     } catch (error) {
       console.error("Erreur lors de la réinitialisation du thème", error);
@@ -315,10 +315,10 @@ export default function ThemeCustomizer() {
         >
           <h1 className="text-3xl font-light text-foreground mb-2 font-dm-sans flex items-center justify-center gap-2">
             <Palette className="w-8 h-8 text-primary" />
-            Personnalisation des Thèmes
+            {t('custom.title')}
           </h1>
           <p className="text-muted-foreground">
-            Choisis le thème qui te correspond le mieux !
+            {t('custom.subtitle')}
           </p>
         </motion.div>
 
@@ -336,7 +336,7 @@ export default function ThemeCustomizer() {
               className="rounded-2xl"
             >
               <Sparkles className="w-4 h-4 mr-2" />
-              Thème par défaut
+              {t('custom.default')}
             </Button>
           </Card>
         </motion.div>
@@ -400,7 +400,7 @@ export default function ThemeCustomizer() {
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {customTheme.description}
+                      {t(customTheme.description)}
                     </p>
                   </div>
 
@@ -425,14 +425,23 @@ export default function ThemeCustomizer() {
           <Card className="p-6 bg-primary/5 border-primary/20 text-center">
             <Sparkles className="w-8 h-8 text-primary mx-auto mb-4" />
             <h3 className="text-lg font-medium text-foreground mb-2">
-              Ton thème, ton style !
+              {t('custom.footer.title')}
             </h3>
             <p className="text-muted-foreground text-sm max-w-2xl mx-auto">
-              Chaque thème est conçu pour refléter ta personnalité unique. 
-              Change quand tu veux pour que MoodSpace soit vraiment à ton image !
+              {t('custom.footer.desc')}
             </p>
           </Card>
         </motion.div>
+
+        {/* Footer */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1.4, duration: 0.6 }}
+          className="mt-6 text-sm text-muted-foreground text-center"
+        >
+          {t('global.footer')}
+        </motion.p>
       </motion.div>
     </div>
   );

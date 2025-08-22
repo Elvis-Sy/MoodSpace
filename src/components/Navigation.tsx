@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Home, ImageIcon, CheckSquare, Settings, Moon, Sun, Timer, Sparkles, Palette, Monitor } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
-import { useTheme } from "./ThemeProvider";
+import { useTheme } from "../contexts/ThemeProvider";
 import { useLanguage } from "@/contexts/LanguageProvider";
 import { Button } from "./ui/button";
 
